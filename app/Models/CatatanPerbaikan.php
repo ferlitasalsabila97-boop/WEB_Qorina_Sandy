@@ -23,6 +23,11 @@ class CatatanPerbaikan extends Model
         return $this->belongsTo(Pendaftaran::class, 'id_pendaftaran', 'id_pendaftaran');
     }
 
+    public function createdBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by', 'id_user');
+    }
+
     public function labelBagian(): string
     {
         return match ($this->bagian) {

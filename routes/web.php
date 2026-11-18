@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\BerkasController;
 use App\Http\Controllers\PublikController;
 use Illuminate\Support\Facades\Route;
 
@@ -30,6 +31,10 @@ Route::middleware('auth')->group(function () {
             ? redirect()->route('admin.dashboard')
             : redirect()->route('ortu.beranda');
     })->name('dashboard');
+
+    /* Berkas privat: hanya admin dan pemilik berkas. */
+    Route::get('/berkas/dokumen/{dokumen}', [BerkasController::class, 'dokumen'])->name('berkas.dokumen');
+    Route::get('/berkas/bukti-bayar/{pembayaran}', [BerkasController::class, 'buktiBayar'])->name('berkas.bukti');
 });
 
 require __DIR__.'/auth.php';
