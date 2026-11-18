@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Ortu\AkunController;
 use App\Http\Controllers\Ortu\BerandaSayaController;
+use App\Http\Controllers\Ortu\DaftarUlangController;
 use App\Http\Controllers\Ortu\PembayaranController;
 use App\Http\Controllers\Ortu\PendaftaranController;
 use Illuminate\Support\Facades\Route;
@@ -27,9 +28,11 @@ Route::middleware(['auth', 'role:ortu'])->name('ortu.')->group(function () {
     });
 
     Route::get('/pembayaran', PembayaranController::class)->name('pembayaran');
+
+    Route::get('/daftar-ulang', [DaftarUlangController::class, 'show'])->name('daftar-ulang');
+    Route::post('/daftar-ulang', [DaftarUlangController::class, 'simpan'])->name('daftar-ulang.simpan');
+
     Route::get('/akun', [AkunController::class, 'edit'])->name('akun');
     Route::patch('/akun', [AkunController::class, 'update'])->name('akun.update');
     Route::put('/akun/kata-sandi', [AkunController::class, 'updatePassword'])->name('akun.kata-sandi');
-    Route::get('/daftar-ulang', fn () => redirect()->route('ortu.beranda'))
-        ->name('daftar-ulang');
 });
