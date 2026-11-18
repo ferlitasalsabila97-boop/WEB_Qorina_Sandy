@@ -60,23 +60,33 @@ class PengaturanController extends Controller
             'kuota.*' => ['required', 'integer', 'min:0'],
         ]);
 
+        $teks = static function ($nilai): string {
+            $nilai = (string) ($nilai ?? '');
+
+            if ($nilai === '' || mb_check_encoding($nilai, 'UTF-8')) {
+                return $nilai;
+            }
+
+            return mb_convert_encoding($nilai, 'UTF-8', 'Windows-1252,ISO-8859-1,UTF-8');
+        };
+
         // Simpan pengaturan key-value
-        Pengaturan::set('tahun_ajaran_aktif', $data['tahun_ajaran_aktif']);
+        Pengaturan::set('tahun_ajaran_aktif', $teks($data['tahun_ajaran_aktif']));
         Pengaturan::set('pendaftaran_dibuka', $request->boolean('pendaftaran_dibuka') ? '1' : '0');
-        Pengaturan::set('tanggal_buka', $data['tanggal_buka'] ?? '');
-        Pengaturan::set('tanggal_tutup', $data['tanggal_tutup'] ?? '');
+        Pengaturan::set('tanggal_buka', $teks($data['tanggal_buka'] ?? ''));
+        Pengaturan::set('tanggal_tutup', $teks($data['tanggal_tutup'] ?? ''));
         Pengaturan::set('ambang_kuota_menipis', (string) $data['ambang_kuota_menipis']);
         Pengaturan::set('biaya_formulir', (string) $data['biaya_formulir']);
         Pengaturan::set('biaya_uang_pangkal', (string) $data['biaya_uang_pangkal']);
         Pengaturan::set('maks_cicilan', (string) $data['maks_cicilan']);
-        Pengaturan::set('rekening_bank', $data['rekening_bank']);
-        Pengaturan::set('rekening_nomor', $data['rekening_nomor']);
-        Pengaturan::set('rekening_nama', $data['rekening_nama']);
-        Pengaturan::set('alamat', $data['alamat'] ?? '');
-        Pengaturan::set('telepon', $data['telepon'] ?? '');
-        Pengaturan::set('email', $data['email'] ?? '');
-        Pengaturan::set('nomor_whatsapp', $data['nomor_whatsapp']);
-        Pengaturan::set('jam_layanan', $data['jam_layanan'] ?? '');
+        Pengaturan::set('rekening_bank', $teks($data['rekening_bank']));
+        Pengaturan::set('rekening_nomor', $teks($data['rekening_nomor']));
+        Pengaturan::set('rekening_nama', $teks($data['rekening_nama']));
+        Pengaturan::set('alamat', $teks($data['alamat'] ?? ''));
+        Pengaturan::set('telepon', $teks($data['telepon'] ?? ''));
+        Pengaturan::set('email', $teks($data['email'] ?? ''));
+        Pengaturan::set('nomor_whatsapp', $teks($data['nomor_whatsapp']));
+        Pengaturan::set('jam_layanan', $teks($data['jam_layanan'] ?? ''));
         Pengaturan::set('angket_aktif', $request->boolean('angket_aktif') ? '1' : '0');
 
         // Simpan kuota per kelompok
