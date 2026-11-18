@@ -1,3 +1,165 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+    html {
+        -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+        @apply bg-canvas text-ink font-sans text-body antialiased;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4 {
+        @apply font-heading;
+    }
+
+    /* Fokus papan ketik selalu terlihat (design.md 3.1) */
+    :focus-visible {
+        outline: 2px solid #2E7D32;
+        outline-offset: 2px;
+    }
+
+    [x-cloak] {
+        display: none !important;
+    }
+}
+
+@layer components {
+    /* ---------- Tombol ---------- */
+    .btn {
+        @apply inline-flex items-center justify-center gap-2 rounded-md text-body font-semibold
+               transition-colors duration-150 min-h-[48px] px-5 py-3 disabled:cursor-not-allowed;
+    }
+
+    .btn-primary {
+        @apply btn bg-primary-600 text-white hover:bg-primary-700
+               disabled:bg-disabled disabled:text-ink-disabled;
+    }
+
+    .btn-secondary {
+        @apply btn border border-primary-600 bg-transparent text-primary-700
+               hover:bg-primary-50 disabled:border-line-strong disabled:text-ink-disabled;
+    }
+
+    .btn-text {
+        @apply inline-flex items-center gap-2 text-primary-700 font-semibold underline-offset-4 hover:underline;
+    }
+
+    .btn-danger {
+        @apply btn border border-danger-600 bg-transparent text-danger-600 hover:bg-danger-50;
+    }
+
+    .btn-sm {
+        @apply min-h-[40px] px-3 py-2 text-small;
+    }
+
+    /* ---------- Kolom isian ---------- */
+    .field-label {
+        @apply mb-1.5 block text-small font-semibold text-ink;
+    }
+
+    .field-hint {
+        @apply mt-1.5 text-small text-ink-muted;
+    }
+
+    .field-error {
+        @apply mt-1.5 flex items-start gap-1.5 text-small font-medium text-danger-600;
+    }
+
+    .input {
+        @apply w-full rounded-md border border-line-strong bg-surface px-3.5 text-body text-ink
+               placeholder:text-ink-disabled focus:border-primary-600 focus:ring-primary-600
+               disabled:bg-disabled disabled:text-ink-disabled;
+        min-height: 48px;
+    }
+
+    .input-error {
+        @apply border-danger-600 focus:border-danger-600 focus:ring-danger-600;
+    }
+
+    /* ---------- Kartu & panel ---------- */
+    .card {
+        @apply rounded-lg border border-line bg-surface shadow-soft;
+    }
+
+    .card-pad {
+        @apply p-4 sm:p-6;
+    }
+
+    /* ---------- Badge status ---------- */
+    .badge {
+        @apply inline-flex items-center gap-1.5 rounded-pill px-2.5 py-1 text-small font-semibold;
+    }
+
+    .badge-primary {
+        @apply badge bg-primary-50 text-primary-700;
+    }
+
+    .badge-warning {
+        @apply badge bg-warning-50 text-warning-700;
+    }
+
+    .badge-danger {
+        @apply badge bg-danger-50 text-danger-600;
+    }
+
+    .badge-neutral {
+        @apply badge bg-status-neutral-bg text-status-neutral;
+    }
+
+    /* ---------- Banner ---------- */
+    .banner {
+        @apply flex items-start gap-3 rounded-md border p-4 text-body;
+    }
+
+    .banner-info {
+        @apply banner border-line bg-surface text-ink;
+    }
+
+    .banner-warning {
+        @apply banner border-warning-700/30 bg-warning-50 text-warning-700;
+    }
+
+    .banner-danger {
+        @apply banner border-danger-600/30 bg-danger-50 text-danger-600;
+    }
+
+    .banner-success {
+        @apply banner border-primary-600/30 bg-primary-50 text-primary-700;
+    }
+
+    /* ---------- Navigasi ---------- */
+    .nav-link {
+        @apply text-body text-ink-muted hover:text-primary-700;
+    }
+
+    .nav-link-active {
+        @apply text-body font-semibold text-primary-700 underline decoration-2 underline-offset-8;
+    }
+
+    .link {
+        @apply text-primary-700 underline-offset-4 hover:underline;
+    }
+
+    /* ---------- Tabel admin ---------- */
+    .table-admin {
+        @apply w-full border-collapse text-left text-body;
+    }
+
+    .table-admin thead th {
+        @apply bg-canvas px-3 py-3 text-small font-semibold uppercase tracking-wide text-ink-muted;
+    }
+
+    .table-admin tbody td {
+        @apply border-t border-line px-3 py-3 align-middle;
+    }
+
+    .table-admin tbody tr:hover {
+        @apply bg-primary-50/40;
+    }
+}

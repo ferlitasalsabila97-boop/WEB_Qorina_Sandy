@@ -1,25 +1,27 @@
-<x-guest-layout>
-    <div class="mb-4 text-sm text-gray-600">
-        {{ __('Forgot your password? No problem. Just let us know your email address and we will email you a password reset link that will allow you to choose a new one.') }}
+<x-layouts.auth judul="Lupa Kata Sandi">
+    <div class="mb-6">
+        <h1 class="text-h2">Lupa Kata Sandi</h1>
+        <p class="mt-1 text-body text-ink-muted">
+            Masukkan email yang Bapak/Ibu pakai saat mendaftar. Kami akan mengirim tautan untuk mengatur kata sandi baru.
+        </p>
     </div>
 
-    <!-- Session Status -->
-    <x-auth-session-status class="mb-4" :status="session('status')" />
+    @if (session('status'))
+        <div class="mb-4">
+            <x-banner type="success">{{ session('status') }}</x-banner>
+        </div>
+    @endif
 
-    <form method="POST" action="{{ route('password.email') }}">
+    <form method="POST" action="{{ route('password.email') }}" class="space-y-4">
         @csrf
+        <x-field name="email" label="Email" type="email" required autocomplete="username" autofocus
+                 placeholder="nama@contoh.com" />
 
-        <!-- Email Address -->
-        <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
-        </div>
-
-        <div class="flex items-center justify-end mt-4">
-            <x-primary-button>
-                {{ __('Email Password Reset Link') }}
-            </x-primary-button>
-        </div>
+        <button type="submit" class="btn-primary w-full">Kirim Tautan Atur Ulang</button>
     </form>
-</x-guest-layout>
+
+    <div class="mt-4 flex flex-col gap-1 text-center text-small text-ink-muted">
+        <a href="{{ route('login') }}" class="link">Kembali ke Masuk</a>
+        <a href="{{ route('kontak') }}" class="link">Atau hubungi admin lewat WhatsApp</a>
+    </div>
+</x-layouts.auth>
