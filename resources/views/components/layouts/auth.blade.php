@@ -7,6 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $judul ? $judul.' · ' : '' }}{{ config('app.name') }}</title>
+    <link rel="icon" type="image/jpeg" href="{{ asset('logo-yayasan.jpeg') }}">
 
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=poppins:400,500,600,700|nunito-sans:400,600,700&display=swap" rel="stylesheet">
@@ -21,7 +22,7 @@
             <div class="absolute -bottom-24 -left-10 h-72 w-72 rounded-pill bg-white/5"></div>
 
             <a href="{{ route('beranda') }}" class="relative flex items-center gap-3">
-                <span class="flex h-11 w-11 items-center justify-center rounded-md bg-white font-heading text-h4 font-bold text-primary-700">AJ</span>
+                <img src="{{ asset('logo-yayasan.jpeg') }}" alt="Logo Yayasan Qorina KB/RA Al-Jihad" class="h-11 w-11 rounded-md object-cover">
                 <span class="leading-tight">
                     <span class="block font-heading text-body font-semibold">Qorina KB/RA Al-Jihad</span>
                     <span class="block text-caption text-white/70">Samarinda</span>
@@ -54,7 +55,7 @@
             <div class="mx-auto w-full max-w-md">
                 <div class="mb-6 flex items-center justify-between gap-3 desktop:hidden">
                     <a href="{{ route('beranda') }}" class="flex items-center gap-2.5">
-                        <span class="flex h-10 w-10 items-center justify-center rounded-md bg-primary-600 font-heading text-body font-semibold text-white">AJ</span>
+                        <img src="{{ asset('logo-yayasan.jpeg') }}" alt="Logo Yayasan Qorina KB/RA Al-Jihad" class="h-10 w-10 rounded-md object-cover">
                         <span class="font-heading text-small font-semibold text-ink">Qorina KB/RA Al-Jihad</span>
                     </a>
                     <a href="{{ route('beranda') }}" class="text-small text-ink-muted hover:text-ink">Beranda</a>

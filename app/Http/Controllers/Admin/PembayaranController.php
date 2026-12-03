@@ -10,6 +10,7 @@ use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\Pembayaran;
 use App\Models\Pendaftaran;
+use App\Models\Pengaturan;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -71,9 +72,9 @@ class PembayaranController extends Controller
             'pendaftaran' => $pendaftaran,
             'tagihan' => $pendaftaran->pembayaran()
                 ->where('jenis', JenisPembayaran::UangPangkal)
-                ->orderBy('cicilan_ke')
+                ->orderBy('id_bayar')
                 ->get(),
-            'total' => $pendaftaran->totalUangPangkal(),
+            'total' => (int) Pengaturan::angka('biaya_uang_pangkal', 2685000),
             'dibayar' => $pendaftaran->totalDibayar(),
             'sisa' => $pendaftaran->sisaUangPangkal(),
         ]);
@@ -83,24 +84,32 @@ class PembayaranController extends Controller
     {
         abort_unless($pembayaran->status === StatusPembayaran::MenungguKonfirmasi, 422, 'Pembayaran ini sudah diproses.');
 
-        $request->validate([
+        $target = (int) Pengaturan::angka('biaya_uang_pangkal', 2685000);
+        $sudahDibayarLain = $pembayaran->pendaftaran->totalDibayar();
+
+        $data = $request->validate([
             'sesuai_mutasi' => ['accepted'],
+            'nominal' => ['required', 'integer', 'min:1000', 'max:'.max(1000, $target - $sudahDibayarLain + 100000000)],
+            'catatan' => ['nullable', 'string', 'max:500'],
         ], [
             'sesuai_mutasi.accepted' => 'Centang pernyataan pencocokan mutasi rekening sebelum mengonfirmasi.',
+            'nominal.required' => 'Nominal yang dikonfirmasi belum diisi.',
+            'nominal.min' => 'Nominal terlalu kecil. Periksa kembali jumlah yang diterima.',
         ]);
 
-        DB::transaction(function () use ($request, $pembayaran) {
+        DB::transaction(function () use ($request, $pembayaran, $data) {
             $pembayaran->update([
+                'nominal' => (int) $data['nominal'],
                 'status' => StatusPembayaran::CicilanBerjalan,
                 'diverifikasi_oleh' => $request->user()->id_user,
                 'diverifikasi_pada' => now(),
-                'catatan' => $request->input('catatan'),
+                'catatan' => $data['catatan'] ?? null,
             ]);
 
             $this->perbaruiStatus($pembayaran->pendaftaran);
         });
 
-        AuditLog::catat('konfirmasi_uang_pangkal', $pembayaran, 'Pembayaran uang pangkal dikonfirmasi.');
+        AuditLog::catat('konfirmasi_uang_pangkal', $pembayaran, 'Pembayaran uang pangkal dikonfirmasi sebesar Rp'.number_format((int) $data['nominal'], 0, ',', '.'));
 
         return redirect()->route('admin.pembayaran.show', $pembayaran)
             ->with('sukses', 'Pembayaran dikonfirmasi. Sisa uang pangkal diperbarui otomatis.');
@@ -249,7 +258,7 @@ class PembayaranController extends Controller
             return;
         }
 
-        $total = (int) $tagihan->sum('nominal');
+        $totalTarget = (int) Pengaturan::angka('biaya_uang_pangkal', 2685000);
         $dikonfirmasi = [
             StatusPembayaran::Terverifikasi->value,
             StatusPembayaran::CicilanBerjalan->value,
@@ -259,7 +268,9 @@ class PembayaranController extends Controller
             ->filter(fn (Pembayaran $baris) => in_array($baris->status->value, $dikonfirmasi, true))
             ->sum('nominal');
 
-        $statusBaru = $dibayar >= $total ? StatusPembayaran::Lunas : StatusPembayaran::CicilanBerjalan;
+        $statusBaru = ($totalTarget > 0 && $dibayar >= $totalTarget)
+            ? StatusPembayaran::Lunas
+            : StatusPembayaran::CicilanBerjalan;
 
         foreach ($tagihan as $baris) {
             if (in_array($baris->status->value, $dikonfirmasi, true)) {

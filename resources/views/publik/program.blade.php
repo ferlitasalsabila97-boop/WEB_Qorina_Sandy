@@ -41,7 +41,7 @@
             @endforeach
         </section>
 
-        <section class="mt-10 grid gap-6 desktop:grid-cols-2">
+        <section class="mt-10 grid gap-6 desktop:grid-cols-3">
             <div class="card card-pad">
                 <h2 class="text-h2">Kurikulum</h2>
                 <div class="mt-3 space-y-3 text-body text-ink-muted">
@@ -70,6 +70,27 @@
                         @endforeach
                     </ol>
                 @endif
+            </div>
+
+            <div class="card card-pad">
+                <h2 class="text-h2">Ekstrakurikuler</h2>
+                <ul class="mt-4 space-y-3">
+                    @foreach ([
+                        "Mengaji Metode Qiro'ah",
+                        'Praktik Sholat',
+                        'Psikolog Grahita Indonesia Cabang Jakarta',
+                        'PHBI/PHBN',
+                        'Manasik Haji Cilik',
+                        'Kunjungan Belajar (Out Bound)',
+                    ] as $item)
+                        <li class="flex items-start gap-3 text-body text-ink">
+                            <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-pill bg-primary-50 text-primary-700">
+                                <x-icon name="check-circle" :size="14" />
+                            </span>
+                            <span>{{ $item }}</span>
+                        </li>
+                    @endforeach
+                </ul>
             </div>
         </section>
 

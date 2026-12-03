@@ -6,6 +6,7 @@ use App\Enums\StatusPendaftaran;
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\Pendaftaran;
+use App\Models\Pengaturan;
 use App\Services\AlurPendaftaran;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -18,7 +19,7 @@ class DaftarUlangController extends Controller
     public function index(Request $request): View
     {
         $cari = trim((string) $request->query('cari'));
-        $tahunAjaran = $this->alur->tahunAjaran();
+        $tahunAjaran = (string) Pengaturan::get('tahun_ajaran_daftar_ulang', $this->alur->tahunAjaran());
 
         $daftarUlang = Pendaftaran::query()
             ->with(['siswa.orangTua', 'kelompok'])

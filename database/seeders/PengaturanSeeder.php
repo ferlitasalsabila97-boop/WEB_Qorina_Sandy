@@ -19,7 +19,7 @@ class PengaturanSeeder extends Seeder
 
             // biaya & pembayaran
             ['kunci' => 'biaya_formulir', 'nilai' => '20000', 'grup' => 'biaya'],
-            ['kunci' => 'biaya_uang_pangkal', 'nilai' => '1500000', 'grup' => 'biaya'],
+            ['kunci' => 'biaya_uang_pangkal', 'nilai' => '2685000', 'grup' => 'biaya'],
             ['kunci' => 'maks_cicilan', 'nilai' => '6', 'grup' => 'biaya'],
 
             // rekening

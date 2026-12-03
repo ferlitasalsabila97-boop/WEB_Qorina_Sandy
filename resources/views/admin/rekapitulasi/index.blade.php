@@ -19,7 +19,7 @@
             </div>
 
             <div>
-                <label for="kelompok" class="field-label">Kelompok (Pendaftaran)</label>
+                <label for="kelompok" class="field-label">Kelompok</label>
                 <select id="kelompok" name="kelompok" class="input">
                     <option value="">Semua kelompok</option>
                     @foreach ($kelompok as $k)
@@ -31,7 +31,7 @@
             </div>
 
             <div class="flex items-end gap-2">
-                <button type="submit" class="btn-secondary flex-1">Tampilkan Pratinjau</button>
+                <button type="submit" class="btn-secondary flex-1">Tampilkan</button>
                 <a href="{{ route('admin.rekapitulasi.ekspor', request()->query()) }}" class="btn-primary">
                     <x-icon name="download" :size="16" /> Ekspor
                 </a>
@@ -42,7 +42,7 @@
     <div class="card">
         <div class="flex items-center justify-between gap-2 border-b border-line px-4 py-3">
             <h2 class="text-h4">Pratinjau Data (Maks. 10 baris)</h2>
-            <span class="badge-neutral text-caption">{{ ucfirst($laporan) }}</span>
+            <span class="badge-neutral text-caption">{{ $laporan === 'siswa' ? 'Data Murid' : ucfirst($laporan) }}</span>
         </div>
 
         @if ($preview->isEmpty())
@@ -66,12 +66,13 @@
                             </tr>
                         @elseif ($laporan === 'siswa')
                             <tr>
+                                <th>No. Registrasi</th>
                                 <th>NIS</th>
                                 <th>Nama Murid</th>
-                                <th>L/P</th>
+                                <th>Kelompok</th>
+                                <th>Tahun Ajaran</th>
                                 <th>Orang Tua (Ibu)</th>
                                 <th>No. WhatsApp</th>
-                                <th>Pendampingan</th>
                             </tr>
                         @else
                             <tr>
@@ -98,13 +99,15 @@
                                     <td>{{ $row->status_berkas_fisik === 'sudah' ? 'Sudah' : 'Belum' }}</td>
                                 </tr>
                             @elseif ($laporan === 'siswa')
+                                @php $pAcuan = $row->pendaftaran->first(); @endphp
                                 <tr>
+                                    <td class="font-medium">{{ $pAcuan?->nomor_registrasi ?? '—' }}</td>
                                     <td>{{ $row->nis ?: '—' }}</td>
                                     <td class="font-medium">{{ $row->nama }}</td>
-                                    <td>{{ $row->jenis_kelamin ?? '—' }}</td>
+                                    <td>{{ $pAcuan?->kelompok?->nama ?? '—' }}</td>
+                                    <td>{{ $pAcuan?->tahun_ajaran ?? '—' }}</td>
                                     <td>{{ $row->orangTua?->nama_ibu ?? '—' }}</td>
                                     <td>{{ $row->orangTua?->telp ?? '—' }}</td>
-                                    <td>{{ $row->kebutuhan_khusus ? 'Ya' : 'Tidak' }}</td>
                                 </tr>
                             @else
                                 <tr>
@@ -126,7 +129,11 @@
 
     <div class="mt-4">
         <x-banner type="info">
-            Berkas ekspor menggunakan format CSV dengan UTF-8 agar dapat dibuka langsung di Microsoft Excel. Gunakan filter di atas sebelum mengekspor untuk membatasi data.
+            @if ($laporan === 'siswa')
+                Berkas ekspor Data Murid menggunakan format CSV (UTF-8) yang dapat dibuka di Microsoft Excel dan memuat seluruh isian formulir pendaftaran (data calon murid, orang tua/wali, dokumen, angket, dan pernyataan) dari pendaftaran diterima. Gunakan filter Tahun Ajaran/Kelompok sebelum mengekspor untuk membatasi data.
+            @else
+                Berkas ekspor menggunakan format CSV dengan UTF-8 agar dapat dibuka langsung di Microsoft Excel. Gunakan filter di atas sebelum mengekspor untuk membatasi data.
+            @endif
         </x-banner>
     </div>
 </x-layouts.admin>

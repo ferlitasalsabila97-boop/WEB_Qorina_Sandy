@@ -1,4 +1,5 @@
 @php
+    use App\Enums\StatusPembayaran;
     use App\Enums\StatusPendaftaran;
 @endphp
 
@@ -39,7 +40,7 @@
                 </select>
             </div>
             <div class="flex items-end gap-2">
-                <button type="submit" class="btn-primary flex-1">Terapkan</button>
+                <button type="submit" class="btn-primary flex-1">Tampilkan</button>
                 <a href="{{ route('admin.pendaftaran') }}" class="btn-secondary">Reset</a>
             </div>
         </div>
@@ -77,7 +78,16 @@
                                 <td class="whitespace-nowrap">
                                     {{ $p->dikirim_pada?->translatedFormat('j M Y') ?? 'Belum dikirim' }}
                                 </td>
-                                <td><x-status-badge :status="$p->status" /></td>
+                                <td>
+                                    @if ($p->status === StatusPendaftaran::MenungguPembayaranFormulir && ! $p->dikirim_pada && $p->pembayaranFormulir?->status === StatusPembayaran::Terverifikasi)
+                                        <span class="badge-primary">
+                                            <x-icon name="check-circle" :size="16" />
+                                            <span>Pembayaran Formulir Terverifikasi</span>
+                                        </span>
+                                    @else
+                                        <x-status-badge :status="$p->status" />
+                                    @endif
+                                </td>
                                 <td>
                                     @if ($p->status_berkas_fisik === 'sudah')
                                         <span class="badge-primary text-caption"><x-icon name="check-circle" :size="14" /> Sudah</span>

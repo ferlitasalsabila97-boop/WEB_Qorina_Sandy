@@ -291,9 +291,7 @@ class AlurPendaftaran
 
     public function totalTagihanUangPangkal(Pendaftaran $pendaftaran): int
     {
-        return (int) $pendaftaran->pembayaran()
-            ->where('jenis', JenisPembayaran::UangPangkal)
-            ->sum('nominal');
+        return (int) Pengaturan::angka('biaya_uang_pangkal', 2685000);
     }
 
     public function totalDibayarUangPangkal(Pendaftaran $pendaftaran): int

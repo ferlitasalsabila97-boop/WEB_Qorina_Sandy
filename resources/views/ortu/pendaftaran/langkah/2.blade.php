@@ -15,6 +15,12 @@
       x-data="{ peran: '{{ $peranTerpilih }}' }">
     @csrf
 
+    @if ($errors->any())
+        <x-banner type="danger" judul="Mohon periksa kembali">
+            Ada isian yang belum lengkap atau belum sesuai. Periksa kolom yang ditandai, lalu coba lanjutkan.
+        </x-banner>
+    @endif
+
     <section class="card card-pad">
         <fieldset>
             <legend class="field-label">Siapa yang mendaftarkan anak?</legend>
@@ -36,11 +42,11 @@
 
     <x-form-keluarga peran="ayah" label="Data Ayah Kandung"
                      :data="$dataPeran('ayah')" :agama="$agama" :pendidikan="$pendidikan"
-                     :penghasilan="$penghasilan" :wajib="$peranTerpilih !== 'wali'" />
+                     :penghasilan="$penghasilan" :wajib="true" />
 
     <x-form-keluarga peran="ibu" label="Data Ibu Kandung"
                      :data="$dataPeran('ibu')" :agama="$agama" :pendidikan="$pendidikan"
-                     :penghasilan="$penghasilan" :wajib="$peranTerpilih !== 'wali'" />
+                     :penghasilan="$penghasilan" :wajib="true" />
 
     <div x-show="peran === 'wali'" x-cloak x-transition.opacity>
         <x-form-keluarga peran="wali" label="Data Wali"
@@ -49,7 +55,7 @@
     </div>
 
     <p class="text-small text-ink-muted">
-        Data Ayah dan Ibu tetap diperlukan meskipun yang mendaftar adalah wali. Kosongkan hanya bila memang tidak diketahui.
+        Data Ayah, Ibu, dan Wali (jika dipilih) wajib diisi. Untuk kolom teks yang tidak diketahui, isi dengan "-".
     </p>
 
     @include('ortu.pendaftaran.partials.navigasi', ['langkah' => 2, 'bisaSimpan' => true])

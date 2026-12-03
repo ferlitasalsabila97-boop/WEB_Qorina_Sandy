@@ -29,7 +29,7 @@
                 'Jenis kelamin' => $siswa->jenis_kelamin === 'L' ? 'Laki-laki' : 'Perempuan',
                 'Tempat, tanggal lahir' => trim(($siswa->tempat_lahir ?? '').', '.($siswa->tanggal_lahir?->translatedFormat('j F Y') ?? ''), ', '),
                 'Kelompok' => $pendaftaran->kelompok?->nama,
-                'Pendampingan khusus' => $siswa->kebutuhan_khusus ? 'Ya' : 'Tidak',
+                'Berkebutuhan khusus' => $siswa->kebutuhan_khusus ? 'Ya' : 'Tidak',
                 'Agama' => $tambahan['agama'] ?? null,
                 'Alamat' => $siswa->alamat,
             ] as $label => $nilai)

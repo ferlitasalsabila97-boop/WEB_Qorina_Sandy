@@ -23,8 +23,7 @@ Route::middleware(['auth', 'role:ortu'])->name('ortu.')->group(function () {
         Route::get('/status', [PendaftaranController::class, 'status'])->name('.status');
         Route::post('/kirim', [PendaftaranController::class, 'kirim'])->name('.kirim');
         Route::get('/uang-pangkal', [PendaftaranController::class, 'uangPangkal'])->name('.uang-pangkal');
-        Route::post('/uang-pangkal/skema', [PendaftaranController::class, 'pilihSkema'])->name('.uang-pangkal.skema');
-        Route::post('/uang-pangkal/bukti', [PendaftaranController::class, 'unggahBuktiUangPangkal'])->name('.uang-pangkal.bukti');
+        Route::post('/uang-pangkal/bukti', [PendaftaranController::class, 'kirimPembayaranUangPangkal'])->name('.uang-pangkal.bukti');
     });
 
     Route::get('/pembayaran', PembayaranController::class)->name('pembayaran');

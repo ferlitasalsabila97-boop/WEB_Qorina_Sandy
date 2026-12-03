@@ -28,6 +28,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $judul ? $judul.' · ' : '' }}Admin · {{ config('app.name') }}</title>
     <meta name="robots" content="noindex">
+    <link rel="icon" type="image/jpeg" href="{{ asset('logo-yayasan.jpeg') }}">
 
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=poppins:400,500,600,700|nunito-sans:400,600,700&display=swap" rel="stylesheet">
@@ -49,9 +50,7 @@
            :class="sidebar ? 'translate-x-0' : '-translate-x-full desktop:translate-x-0'">
         <div class="flex h-16 shrink-0 items-center justify-between gap-2 border-b border-line px-4">
             <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2.5">
-                <span class="flex h-9 w-9 items-center justify-center rounded-md bg-primary-600 font-heading text-body font-semibold text-white">
-                    AJ
-                </span>
+                <img src="{{ asset('logo-yayasan.jpeg') }}" alt="Logo Yayasan Qorina KB/RA Al-Jihad" class="h-9 w-9 rounded-md object-cover">
                 <span class="leading-tight">
                     <span class="block font-heading text-small font-semibold text-ink">Qorina Al-Jihad</span>
                     <span class="block text-caption text-ink-muted">Panel Admin</span>
@@ -173,17 +172,17 @@
 
         <main id="konten-utama" class="px-4 py-6 sm:px-6 desktop:px-8">
             <div class="mb-6 flex flex-wrap items-start justify-between gap-3">
-                <div>
+                <div class="min-w-0 flex-1">
                     @if (! empty($remah))
                         {{ $remah }}
                     @endif
-                    <h1 class="text-h2">{{ $judul }}</h1>
+                    <h1 class="break-words text-h2">{{ $judul }}</h1>
                     @if ($deskripsi)
                         <p class="mt-1 max-w-2xl text-body text-ink-muted">{{ $deskripsi }}</p>
                     @endif
                 </div>
                 @if ($aksi)
-                    <div class="flex flex-wrap items-center gap-2">{{ $aksi }}</div>
+                    <div class="flex w-full flex-wrap items-center gap-2 sm:w-auto">{{ $aksi }}</div>
                 @endif
             </div>
 

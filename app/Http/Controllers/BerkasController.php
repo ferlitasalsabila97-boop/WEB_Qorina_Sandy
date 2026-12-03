@@ -20,7 +20,10 @@ class BerkasController extends Controller
         abort_unless($this->boleh($request, $dokumen->pendaftaran), 403, 'Bapak/Ibu tidak memiliki akses ke berkas ini.');
         abort_unless($dokumen->file_path && Storage::disk('local')->exists($dokumen->file_path), 404);
 
-        return Storage::disk('local')->response($dokumen->file_path, $dokumen->jenis_dokumen->label().'.'.pathinfo($dokumen->file_path, PATHINFO_EXTENSION));
+        $nama = $dokumen->jenis_dokumen->label().'.'.pathinfo($dokumen->file_path, PATHINFO_EXTENSION);
+        $nama = str_replace(['/', '\\'], '-', $nama);
+
+        return Storage::disk('local')->response($dokumen->file_path, $nama);
     }
 
     public function buktiBayar(Request $request, Pembayaran $pembayaran): StreamedResponse

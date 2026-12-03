@@ -103,11 +103,24 @@
             @if ($pembayaran->status === StatusPembayaran::MenungguKonfirmasi)
                 <form method="POST" action="{{ route('admin.pembayaran.konfirmasi', $pembayaran) }}" class="mt-4 space-y-3">
                     @csrf
+                    <div>
+                        <label for="nominal" class="field-label">Nominal terkonfirmasi</label>
+                        <div class="relative">
+                            <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-small font-semibold text-ink-muted">Rp</span>
+                            <input id="nominal" name="nominal" type="number" inputmode="numeric" min="1000" step="1000"
+                                   value="{{ old('nominal', $pembayaran->nominal) }}" required class="input pl-10">
+                        </div>
+                        <p class="field-hint">Isi sesuai nominal yang benar-benar masuk (dapat disesuaikan dari isian orang tua/bukti).</p>
+                        @error('nominal')
+                            <p class="field-error"><x-icon name="alert" :size="16" /><span>{{ $message }}</span></p>
+                        @enderror
+                    </div>
+
                     <label class="flex items-start gap-3 rounded-md border border-line p-3">
                         <input type="checkbox" name="sesuai_mutasi" value="1" required
                                class="mt-1 rounded border-line-strong text-primary-600 focus:ring-primary-600">
                         <span class="text-small text-ink">
-                            Saya sudah mencocokkan bukti ini dengan mutasi rekening dan nominalnya sesuai.
+                            Saya sudah mencocokkan bukti ini dengan mutasi rekening dan nominal terkonfirmasi sudah sesuai.
                         </span>
                     </label>
                     @error('sesuai_mutasi')

@@ -12,8 +12,8 @@
 
 <x-layouts.admin judul="Dashboard" :deskripsi="'Ringkasan pendaftaran tahun ajaran '.$tahunAjaran.'.'">
     <x-slot:aksi>
-        <a href="{{ route('admin.pembayaran-formulir') }}" class="btn-secondary btn-sm">Verifikasi Pembayaran</a>
-        <a href="{{ route('admin.pembayaran.tunai') }}" class="btn-primary btn-sm">
+        <a href="{{ route('admin.pembayaran-formulir') }}" class="btn-secondary btn-sm w-full justify-center sm:w-auto">Verifikasi Pembayaran</a>
+        <a href="{{ route('admin.pembayaran.tunai') }}" class="btn-primary btn-sm w-full justify-center sm:w-auto">
             <x-icon name="plus" :size="16" /> Catat Pembayaran Tunai
         </a>
     </x-slot:aksi>
@@ -35,9 +35,9 @@
 
     <div class="mt-5 grid gap-5 desktop:grid-cols-3">
         {{-- Kuota --}}
-        <section class="card card-pad desktop:col-span-2">
-            <div class="mb-4 flex items-center justify-between gap-3">
-                <h2 class="text-h3">Kuota Kelompok</h2>
+        <section class="card card-pad min-w-0 desktop:col-span-2">
+            <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+                <h2 class="min-w-0 text-h3">Kuota Kelompok</h2>
                 <a href="{{ route('admin.pengaturan') }}" class="btn-text">Atur kuota</a>
             </div>
 
@@ -51,12 +51,12 @@
                             $persen = $k['model']->kuota > 0 ? round($k['terisi'] / $k['model']->kuota * 100) : 0;
                         @endphp
                         <div class="rounded-md border border-line p-4">
-                            <div class="flex items-center justify-between gap-2">
-                                <p class="font-semibold text-ink">{{ $k['model']->nama }}</p>
+                            <div class="flex items-start justify-between gap-2">
+                                <p class="min-w-0 flex-1 font-semibold text-ink">{{ $k['model']->nama }}</p>
                                 @if ($k['penuh'])
-                                    <span class="badge-neutral"><x-icon name="info" :size="14" /> Penuh</span>
+                                    <span class="badge-neutral shrink-0"><x-icon name="info" :size="14" /> Penuh</span>
                                 @elseif ($k['menipis'])
-                                    <span class="badge-warning"><x-icon name="alert" :size="14" /> Menipis</span>
+                                    <span class="badge-warning shrink-0"><x-icon name="alert" :size="14" /> Menipis</span>
                                 @endif
                             </div>
                             <p class="mt-1 text-small text-ink-muted">terisi {{ $k['terisi'] }} dari {{ $k['model']->kuota }}</p>
@@ -72,7 +72,7 @@
         </section>
 
         {{-- Tugas --}}
-        <section class="card card-pad">
+        <section class="card card-pad min-w-0">
             <h2 class="mb-4 text-h3">Perlu Ditindaklanjuti</h2>
             <ul class="space-y-2">
                 @foreach ([
@@ -83,9 +83,9 @@
                 ] as $tugas)
                     <li>
                         <a href="{{ $tugas['tautan'] }}" class="flex items-center justify-between gap-3 rounded-md border border-line px-3 py-2.5 hover:bg-canvas">
-                            <span class="text-small text-ink">{{ $tugas['label'] }}</span>
+                            <span class="min-w-0 flex-1 text-small text-ink">{{ $tugas['label'] }}</span>
                             <span @class([
-                                'flex h-6 min-w-6 items-center justify-center rounded-pill px-1.5 text-caption font-bold',
+                                'flex h-6 min-w-6 shrink-0 items-center justify-center rounded-pill px-1.5 text-caption font-bold',
                                 'bg-danger-600 text-white' => $tugas['jumlah'] > 0,
                                 'bg-disabled text-ink-muted' => $tugas['jumlah'] === 0,
                             ])>{{ $tugas['jumlah'] }}</span>
@@ -98,9 +98,9 @@
 
     <div class="mt-5 grid gap-5 desktop:grid-cols-3">
         {{-- Pendaftar terbaru --}}
-        <section class="card desktop:col-span-2">
-            <div class="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
-                <h2 class="text-h3">Pendaftar Terbaru</h2>
+        <section class="card min-w-0 desktop:col-span-2">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3">
+                <h2 class="min-w-0 text-h3">Pendaftar Terbaru</h2>
                 <a href="{{ route('admin.pendaftaran') }}" class="btn-text">Lihat semua</a>
             </div>
 
@@ -136,7 +136,7 @@
         </section>
 
         {{-- Status pembayaran --}}
-        <section class="card card-pad">
+        <section class="card card-pad min-w-0">
             <h2 class="mb-4 text-h3">Status Uang Pangkal</h2>
             <ul class="space-y-2.5">
                 @foreach (StatusPembayaran::cases() as $status)

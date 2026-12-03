@@ -19,11 +19,13 @@ class PengaturanController extends Controller
             'pengaturan' => [
                 'tahun_ajaran_aktif' => Pengaturan::get('tahun_ajaran_aktif', '2026/2027'),
                 'pendaftaran_dibuka' => Pengaturan::boolean('pendaftaran_dibuka', true),
+                'daftar_ulang_dibuka' => Pengaturan::boolean('daftar_ulang_dibuka', false),
+                'tahun_ajaran_daftar_ulang' => Pengaturan::get('tahun_ajaran_daftar_ulang', $this->tahunAjaranBerikutnya(Pengaturan::get('tahun_ajaran_aktif', '2026/2027'))),
                 'tanggal_buka' => Pengaturan::get('tanggal_buka'),
                 'tanggal_tutup' => Pengaturan::get('tanggal_tutup'),
                 'ambang_kuota_menipis' => Pengaturan::angka('ambang_kuota_menipis', 5),
                 'biaya_formulir' => Pengaturan::angka('biaya_formulir', 20000),
-                'biaya_uang_pangkal' => Pengaturan::angka('biaya_uang_pangkal', 1500000),
+                'biaya_uang_pangkal' => Pengaturan::angka('biaya_uang_pangkal', 2685000),
                 'maks_cicilan' => Pengaturan::angka('maks_cicilan', 6),
                 'rekening_bank' => Pengaturan::get('rekening_bank', 'Bank Kaltimtara'),
                 'rekening_nomor' => Pengaturan::get('rekening_nomor', '1234567890'),
@@ -42,6 +44,7 @@ class PengaturanController extends Controller
     {
         $data = $request->validate([
             'tahun_ajaran_aktif' => ['required', 'string', 'max:20'],
+            'tahun_ajaran_daftar_ulang' => ['required', 'string', 'max:20'],
             'tanggal_buka' => ['nullable', 'date'],
             'tanggal_tutup' => ['nullable', 'date'],
             'ambang_kuota_menipis' => ['required', 'integer', 'min:1'],
@@ -73,6 +76,8 @@ class PengaturanController extends Controller
         // Simpan pengaturan key-value
         Pengaturan::set('tahun_ajaran_aktif', $teks($data['tahun_ajaran_aktif']));
         Pengaturan::set('pendaftaran_dibuka', $request->boolean('pendaftaran_dibuka') ? '1' : '0');
+        Pengaturan::set('daftar_ulang_dibuka', $request->boolean('daftar_ulang_dibuka') ? '1' : '0');
+        Pengaturan::set('tahun_ajaran_daftar_ulang', $teks($data['tahun_ajaran_daftar_ulang']));
         Pengaturan::set('tanggal_buka', $teks($data['tanggal_buka'] ?? ''));
         Pengaturan::set('tanggal_tutup', $teks($data['tanggal_tutup'] ?? ''));
         Pengaturan::set('ambang_kuota_menipis', (string) $data['ambang_kuota_menipis']);
@@ -98,5 +103,14 @@ class PengaturanController extends Controller
 
         return redirect()->route('admin.pengaturan')
             ->with('sukses', 'Pengaturan sistem berhasil diperbarui.');
+    }
+
+    private function tahunAjaranBerikutnya(string $tahunAjaran): string
+    {
+        if (preg_match('/^(\d{4})\s*[\/\-]\s*(\d{4})$/', trim($tahunAjaran), $m)) {
+            return ((int) $m[1] + 1).'/'.((int) $m[2] + 1);
+        }
+
+        return $tahunAjaran;
     }
 }

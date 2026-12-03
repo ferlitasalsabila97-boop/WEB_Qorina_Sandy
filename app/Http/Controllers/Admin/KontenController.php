@@ -10,6 +10,7 @@ use App\Models\Konten;
 use App\Models\Pengumuman;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
@@ -59,20 +60,46 @@ class KontenController extends Controller
             'foto' => ['nullable', 'file', 'image', 'max:2048'],
         ]);
 
-        $guru = $data['id_guru'] ? Guru::findOrFail($data['id_guru']) : new Guru();
-        $guru->nama = $data['nama'];
-        $guru->jabatan = $data['jabatan'];
-        $guru->urutan = (int) $data['urutan'];
-        $guru->tampil = $request->boolean('tampil', true);
+        DB::transaction(function () use ($request, $data, &$guru) {
+            $id = $data['id_guru'] ?? null;
+            $guru = $id ? Guru::findOrFail($id) : new Guru();
 
-        if ($request->hasFile('foto')) {
-            if ($guru->foto) {
-                Storage::disk('public')->delete($guru->foto);
+            $target = max(1, (int) $data['urutan']);
+            $total = Guru::count();
+
+            if (! $guru->exists) {
+                $target = min($target, $total + 1);
+                Guru::where('urutan', '>=', $target)->increment('urutan');
+            } else {
+                $old = (int) $guru->urutan;
+                $target = min($target, $total);
+
+                if ($target < $old) {
+                    Guru::whereBetween('urutan', [$target, $old - 1])
+                        ->whereKeyNot($guru->id_guru)
+                        ->increment('urutan');
+                } elseif ($target > $old) {
+                    Guru::whereBetween('urutan', [$old + 1, $target])
+                        ->whereKeyNot($guru->id_guru)
+                        ->decrement('urutan');
+                }
             }
-            $guru->foto = $request->file('foto')->store('guru', 'public');
-        }
 
-        $guru->save();
+            $guru->nama = $data['nama'];
+            $guru->jabatan = $data['jabatan'];
+            $guru->urutan = $target;
+            $guru->tampil = $request->boolean('tampil', true);
+
+            if ($request->hasFile('foto')) {
+                if ($guru->foto) {
+                    Storage::disk('public')->delete($guru->foto);
+                }
+                $guru->foto = $request->file('foto')->store('guru', 'public');
+            }
+
+            $guru->save();
+            $this->urutkanGuru();
+        });
 
         AuditLog::catat('simpan_guru', $guru, 'Menyimpan data pengajar '.$guru->nama);
 
@@ -82,14 +109,29 @@ class KontenController extends Controller
 
     public function hapusGuru(Guru $guru): RedirectResponse
     {
-        if ($guru->foto) {
-            Storage::disk('public')->delete($guru->foto);
-        }
         $nama = $guru->nama;
-        $guru->delete();
+
+        DB::transaction(function () use ($guru) {
+            if ($guru->foto) {
+                Storage::disk('public')->delete($guru->foto);
+            }
+            $guru->delete();
+            $this->urutkanGuru();
+        });
+
+        AuditLog::catat('hapus_guru', null, 'Menghapus data pengajar '.$nama);
 
         return redirect()->route('admin.konten', ['tab' => 'guru'])
             ->with('sukses', 'Data pengajar '.$nama.' berhasil dihapus.');
+    }
+
+    /** Normalisasi urutan guru menjadi 1..N tanpa duplikat/celah. */
+    private function urutkanGuru(): void
+    {
+        $daftar = Guru::orderBy('urutan')->orderBy('id_guru')->get(['id_guru']);
+        foreach ($daftar as $i => $row) {
+            Guru::whereKey($row->id_guru)->update(['urutan' => $i + 1]);
+        }
     }
 
     /* FAQ */
@@ -103,7 +145,7 @@ class KontenController extends Controller
             'urutan' => ['required', 'integer', 'min:1'],
         ]);
 
-        $faq = $data['id_faq'] ? Faq::findOrFail($data['id_faq']) : new Faq();
+        $faq = ! empty($data['id_faq'] ?? null) ? Faq::findOrFail($data['id_faq']) : new Faq();
         $faq->fill([
             'kategori' => $data['kategori'],
             'pertanyaan' => $data['pertanyaan'],
@@ -136,7 +178,7 @@ class KontenController extends Controller
             'selesai' => ['nullable', 'date'],
         ]);
 
-        $p = $data['id_pengumuman'] ? Pengumuman::findOrFail($data['id_pengumuman']) : new Pengumuman();
+        $p = ! empty($data['id_pengumuman'] ?? null) ? Pengumuman::findOrFail($data['id_pengumuman']) : new Pengumuman();
         $p->fill([
             'judul' => $data['judul'],
             'isi' => $data['isi'] ?? null,

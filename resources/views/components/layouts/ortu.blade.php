@@ -2,14 +2,16 @@
 
 @php
     $menuDesktop = [
-        ['route' => 'ortu.beranda', 'label' => 'Beranda Saya', 'aktif' => 'ortu.beranda'],
+        ['route' => 'ortu.beranda', 'label' => 'Beranda', 'aktif' => 'ortu.beranda'],
         ['route' => 'ortu.pendaftaran', 'label' => 'Pendaftaran', 'aktif' => 'ortu.pendaftaran*'],
+        ['route' => 'ortu.daftar-ulang', 'label' => 'Daftar Ulang', 'aktif' => 'ortu.daftar-ulang*'],
         ['route' => 'ortu.pembayaran', 'label' => 'Pembayaran', 'aktif' => 'ortu.pembayaran*'],
     ];
 
     $menuBawah = [
         ['route' => 'ortu.beranda', 'label' => 'Beranda', 'ikon' => 'home', 'aktif' => 'ortu.beranda'],
         ['route' => 'ortu.pendaftaran', 'label' => 'Pendaftaran', 'ikon' => 'document', 'aktif' => 'ortu.pendaftaran*'],
+        ['route' => 'ortu.daftar-ulang', 'label' => 'Daftar Ulang', 'ikon' => 'refresh', 'aktif' => 'ortu.daftar-ulang*'],
         ['route' => 'ortu.pembayaran', 'label' => 'Pembayaran', 'ikon' => 'wallet', 'aktif' => 'ortu.pembayaran*'],
         ['route' => 'ortu.akun', 'label' => 'Akun', 'ikon' => 'user', 'aktif' => 'ortu.akun*'],
     ];
@@ -23,6 +25,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $judul ? $judul.' · ' : '' }}{{ config('app.name') }}</title>
     <meta name="robots" content="noindex">
+    <link rel="icon" type="image/jpeg" href="{{ asset('logo-yayasan.jpeg') }}">
 
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=poppins:400,500,600,700|nunito-sans:400,600,700&display=swap" rel="stylesheet">
@@ -35,33 +38,31 @@
         Lompat ke konten utama
     </a>
 
-    <header class="sticky top-0 z-40 border-b border-line bg-canvas/95 backdrop-blur" x-data="{ menuUser: false }">
+    <header class="sticky top-0 z-40 border-b border-line bg-canvas/95 backdrop-blur" x-data="{ menuInfo: false, menuAkun: false }">
         <div class="mx-auto flex h-16 max-w-ortu items-center justify-between gap-3 px-4 sm:px-6">
             <a href="{{ route('ortu.beranda') }}" class="flex items-center gap-2.5">
-                <span class="flex h-10 w-10 items-center justify-center rounded-md bg-primary-600 font-heading text-h4 font-semibold text-white">
-                    AJ
-                </span>
+                <img src="{{ asset('logo-yayasan.jpeg') }}" alt="Logo Yayasan Qorina KB/RA Al-Jihad" class="h-10 w-10 rounded-md object-cover">
                 <span class="leading-tight">
                     <span class="block font-heading text-body font-semibold text-ink">Qorina KB/RA Al-Jihad</span>
-                    <span class="block text-caption text-ink-muted">Area Orang Tua/Wali</span>
+                    <span class="hidden text-caption text-ink-muted wide:block">Area Orang Tua/Wali</span>
                 </span>
             </a>
 
             {{-- Desktop --}}
-            <nav class="hidden items-center gap-5 desktop:flex" aria-label="Navigasi orang tua">
+            <nav class="hidden items-center gap-4 desktop:flex" aria-label="Navigasi orang tua">
                 @foreach ($menuDesktop as $item)
                     <a href="{{ route($item['route']) }}"
-                       @class(['nav-link', 'nav-link-active' => request()->routeIs($item['aktif'])])>
+                       @class(['nav-link !text-small', 'nav-link-active' => request()->routeIs($item['aktif'])])>
                         {{ $item['label'] }}
                     </a>
                 @endforeach
 
-                <div class="relative" @click.outside="menuUser = false">
-                    <button type="button" class="nav-link inline-flex items-center gap-1.5" @click="menuUser = !menuUser" :aria-expanded="menuUser">
+                <div class="relative" @click.outside="menuInfo = false">
+                    <button type="button" class="nav-link inline-flex items-center gap-1.5" @click="menuInfo = !menuInfo" :aria-expanded="menuInfo">
                         Informasi
                         <x-icon name="chevron-down" :size="16" />
                     </button>
-                    <div x-show="menuUser" x-cloak x-transition.opacity
+                    <div x-show="menuInfo" x-cloak x-transition.opacity
                          class="absolute right-0 mt-2 w-56 rounded-md border border-line bg-surface py-1.5 shadow-card">
                         @foreach ([
                             ['route' => 'profil', 'label' => 'Profil Yayasan'],
@@ -80,13 +81,13 @@
             </nav>
 
             <div class="hidden items-center gap-2 desktop:flex">
-                <div class="relative" @click.outside="menuUser = false">
-                    <button type="button" class="btn-secondary btn-sm" @click="menuUser = !menuUser" :aria-expanded="menuUser">
+                <div class="relative" @click.outside="menuAkun = false">
+                    <button type="button" class="btn-secondary btn-sm" @click="menuAkun = !menuAkun" :aria-expanded="menuAkun">
                         <x-icon name="user" :size="18" />
                         {{ auth()->user()->sapaan() }}
                         <x-icon name="chevron-down" :size="14" />
                     </button>
-                    <div x-show="menuUser" x-cloak x-transition.opacity
+                    <div x-show="menuAkun" x-cloak x-transition.opacity
                          class="absolute right-0 mt-2 w-56 rounded-md border border-line bg-surface py-1.5 shadow-card">
                         <a href="{{ route('ortu.akun') }}" class="block px-4 py-2.5 text-small hover:bg-primary-50">Akun dan Bantuan</a>
                         <form method="POST" action="{{ route('logout') }}">
@@ -127,23 +128,23 @@
     {{-- Bilah bawah (mobile) --}}
     <nav class="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface desktop:hidden"
          aria-label="Navigasi bawah">
-        <div class="mx-auto grid max-w-ortu grid-cols-4">
+        <div class="mx-auto flex max-w-ortu items-stretch justify-between px-1">
             @foreach ($menuBawah as $item)
                 @php $aktif = request()->routeIs($item['aktif']); @endphp
                 <a href="{{ route($item['route']) }}"
                    @class([
-                       'flex flex-col items-center gap-1 px-1 py-2.5 text-caption font-semibold',
+                       'flex min-w-0 flex-1 flex-col items-center justify-center gap-1 px-0.5 py-2 text-center text-[11px] font-semibold leading-tight',
                        'text-primary-700' => $aktif,
                        'text-ink-muted' => ! $aktif,
                    ])
                    @if ($aktif) aria-current="page" @endif>
                     <span @class([
-                        'flex h-8 w-12 items-center justify-center rounded-pill',
+                        'flex h-8 w-10 shrink-0 items-center justify-center rounded-pill',
                         'bg-primary-50' => $aktif,
                     ])>
                         <x-icon :name="$item['ikon']" :size="20" />
                     </span>
-                    {{ $item['label'] }}
+                    <span class="w-full leading-tight">{{ $item['label'] }}</span>
                 </a>
             @endforeach
         </div>

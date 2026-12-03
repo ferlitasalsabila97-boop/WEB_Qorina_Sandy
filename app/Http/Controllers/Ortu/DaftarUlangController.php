@@ -6,6 +6,7 @@ use App\Enums\StatusPendaftaran;
 use App\Http\Controllers\Controller;
 use App\Models\KelompokUsia;
 use App\Models\Pendaftaran;
+use App\Models\Pengaturan;
 use App\Services\AlurPendaftaran;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -24,25 +25,23 @@ class DaftarUlangController extends Controller
             return redirect()->route('ortu.beranda');
         }
 
-        // Cari pendaftaran sebelumnya yang sudah Diterima
-        $pLama = Pendaftaran::with(['siswa', 'kelompok'])
-            ->whereIn('id_siswa', $ortu->siswa()->select('id_siswa'))
-            ->where('status', StatusPendaftaran::Diterima)
-            ->latest('id_pendaftaran')
-            ->first();
+        $tahunTarget = $this->tahunTarget();
+        $dibuka = Pengaturan::boolean('daftar_ulang_dibuka', false);
+
+        $pLama = $this->pendaftaranEligible($ortu, $tahunTarget);
 
         if (! $pLama) {
-            return view('ortu.daftar-ulang-belum-ada');
+            return view('ortu.daftar-ulang-belum-ada', [
+                'tahunAjaran' => $tahunTarget,
+                'dibuka' => $dibuka,
+            ]);
         }
 
-        // Cek apakah sudah membuat pendaftaran daftar_ulang untuk tahun ajaran aktif
-        $tahunAktif = $this->alur->tahunAjaran();
         $pDaftarUlang = Pendaftaran::where('id_siswa', $pLama->id_siswa)
             ->where('jenis', 'daftar_ulang')
-            ->where('tahun_ajaran', $tahunAktif)
+            ->where('tahun_ajaran', $tahunTarget)
             ->first();
 
-        // Saran kelompok berikutnya
         $urutanLama = $pLama->kelompok?->urutan ?? 1;
         $urutanBaru = min($urutanLama + 1, 3);
         $kelompokDisarankan = KelompokUsia::where('urutan', $urutanBaru)->first()
@@ -56,7 +55,8 @@ class DaftarUlangController extends Controller
             'pDaftarUlang' => $pDaftarUlang,
             'kelompokDisarankan' => $kelompokDisarankan,
             'semuaKelompok' => $semuaKelompok,
-            'tahunAjaran' => $tahunAktif,
+            'tahunAjaran' => $tahunTarget,
+            'dibuka' => $dibuka,
         ]);
     }
 
@@ -67,10 +67,19 @@ class DaftarUlangController extends Controller
 
         abort_unless($ortu !== null, 403);
 
-        $pLama = Pendaftaran::whereIn('id_siswa', $ortu->siswa()->select('id_siswa'))
-            ->where('status', StatusPendaftaran::Diterima)
-            ->latest('id_pendaftaran')
-            ->firstOrFail();
+        $dibuka = Pengaturan::boolean('daftar_ulang_dibuka', false);
+        if (! $dibuka) {
+            return redirect()->route('ortu.daftar-ulang')
+                ->with('galat', 'Daftar ulang belum dibuka. Silakan tunggu informasi dari sekolah.');
+        }
+
+        $tahunTarget = $this->tahunTarget();
+        $pLama = $this->pendaftaranEligible($ortu, $tahunTarget);
+
+        if (! $pLama) {
+            return redirect()->route('ortu.daftar-ulang')
+                ->with('galat', 'Belum ada data siswa yang memenuhi syarat daftar ulang untuk tahun ajaran '.$tahunTarget.'.');
+        }
 
         $data = $request->validate([
             'id_kelompok' => ['required', 'exists:kelompok_usia,id_kelompok'],
@@ -81,13 +90,11 @@ class DaftarUlangController extends Controller
             'setuju_data_benar.accepted' => 'Centang pernyataan kebenaran data.',
         ]);
 
-        $tahunAktif = $this->alur->tahunAjaran();
-
         Pendaftaran::updateOrCreate(
             [
                 'id_siswa' => $pLama->id_siswa,
                 'jenis' => 'daftar_ulang',
-                'tahun_ajaran' => $tahunAktif,
+                'tahun_ajaran' => $tahunTarget,
             ],
             [
                 'nomor_registrasi' => $this->alur->nomorRegistrasiBaru(),
@@ -102,5 +109,43 @@ class DaftarUlangController extends Controller
 
         return redirect()->route('ortu.daftar-ulang')
             ->with('sukses', 'Permohonan daftar ulang berhasil dikirim. Menunggu verifikasi admin.');
+    }
+
+    private function tahunTarget(): string
+    {
+        $target = (string) Pengaturan::get('tahun_ajaran_daftar_ulang', '');
+
+        if (trim($target) !== '') {
+            return $target;
+        }
+
+        $aktif = $this->alur->tahunAjaran();
+        if (preg_match('/^(\d{4})\s*[\/\-]\s*(\d{4})$/', trim($aktif), $m)) {
+            return ((int) $m[1] + 1).'/'.((int) $m[2] + 1);
+        }
+
+        return $aktif;
+    }
+
+    private function pendaftaranEligible($ortu, string $tahunTarget): ?Pendaftaran
+    {
+        $targetAwal = $this->tahunAwal($tahunTarget);
+
+        return Pendaftaran::with(['siswa', 'kelompok'])
+            ->whereIn('id_siswa', $ortu->siswa()->select('id_siswa'))
+            ->where('status', StatusPendaftaran::Diterima)
+            ->get()
+            ->filter(fn (Pendaftaran $p) => $this->tahunAwal($p->tahun_ajaran) < $targetAwal)
+            ->sortByDesc('id_pendaftaran')
+            ->first();
+    }
+
+    private function tahunAwal(?string $tahunAjaran): int
+    {
+        if (preg_match('/(\d{4})/', (string) $tahunAjaran, $m)) {
+            return (int) $m[1];
+        }
+
+        return 0;
     }
 }

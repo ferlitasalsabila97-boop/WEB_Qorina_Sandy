@@ -13,8 +13,8 @@
         <x-field name="nama" label="Nama lengkap" required :value="$siswa->nama"
                  placeholder="Sesuai akta kelahiran" />
 
-        <x-field name="nama_panggilan" label="Nama panggilan" opsional :value="$siswa->nama_panggilan"
-                 placeholder="Nama sehari-hari" />
+        <x-field name="nama_panggilan" label="Nama panggilan" required :value="$siswa->nama_panggilan"
+                 placeholder="Nama sehari-hari. Isi '-' jika tidak ada." />
 
         <fieldset>
             <legend class="field-label">Jenis kelamin</legend>
@@ -43,14 +43,19 @@
                  placeholder="Jalan, nomor rumah, RT/RW, kelurahan, kecamatan" />
 
         <div class="grid gap-4 tablet:grid-cols-3">
-            <x-field name="anak_ke" label="Anak ke-" type="number" inputmode="numeric" opsional :value="$nilai('anak_ke')" />
-            <x-field name="dari_bersaudara" label="Dari ... bersaudara" type="number" inputmode="numeric" opsional :value="$nilai('dari_bersaudara')" />
-            <x-field name="keadaan" label="Keadaan anak" opsional :value="$nilai('keadaan')" placeholder="Contoh: Yatim piatu" />
+            <x-field name="anak_ke" label="Anak ke-" type="number" inputmode="numeric" :min="1" :step="1" required :value="$nilai('anak_ke')" />
+            <x-field name="dari_bersaudara" label="Dari ... bersaudara" type="number" inputmode="numeric" :min="0" :step="1" required :value="$nilai('dari_bersaudara')" />
+            <x-field name="keadaan" label="Keadaan anak" type="select" required :value="$nilai('keadaan')">
+                <option value="">Pilih</option>
+                @foreach (['Lengkap', 'Yatim', 'Piatu', 'Yatim Piatu'] as $opsi)
+                    <option value="{{ $opsi }}" @selected($nilai('keadaan') === $opsi)>{{ $opsi }}</option>
+                @endforeach
+            </x-field>
         </div>
 
         <div class="grid gap-4 tablet:grid-cols-2">
             <x-field name="warga_negara" label="Warga negara" opsional :value="$nilai('warga_negara') ?? 'Indonesia'" />
-            <x-field name="agama" label="Agama" type="select" opsional :value="$nilai('agama')">
+            <x-field name="agama" label="Agama" type="select" required :value="$nilai('agama')">
                 <option value="">Pilih agama</option>
                 @foreach ($agama as $opsi)
                     <option value="{{ $opsi }}" @selected($nilai('agama') === $opsi)>{{ $opsi }}</option>
@@ -60,7 +65,7 @@
 
         <div class="grid gap-4 tablet:grid-cols-2">
             <x-field name="bahasa" label="Bahasa sehari-hari" opsional :value="$nilai('bahasa')" placeholder="Contoh: Indonesia" />
-            <x-field name="golongan_darah" label="Golongan darah" type="select" opsional :value="$nilai('golongan_darah')">
+            <x-field name="golongan_darah" label="Golongan darah" type="select" required :value="$nilai('golongan_darah')">
                 <option value="">Pilih golongan darah</option>
                 @foreach ($golonganDarah as $opsi)
                     <option value="{{ $opsi }}" @selected($nilai('golongan_darah') === $opsi)>{{ $opsi }}</option>
@@ -69,12 +74,12 @@
         </div>
 
         <div class="grid gap-4 tablet:grid-cols-2">
-            <x-field name="riwayat_penyakit" label="Riwayat penyakit" opsional :value="$nilai('riwayat_penyakit')"
-                     placeholder="Contoh: Asma. Kosongkan bila tidak ada." />
-            <x-field name="imunisasi" label="Imunisasi" opsional :value="$nilai('imunisasi')" placeholder="Contoh: Lengkap" />
+            <x-field name="riwayat_penyakit" label="Riwayat penyakit" required :value="$nilai('riwayat_penyakit')"
+                     placeholder="Contoh: Asma. Isi 'Tidak ada' jika tidak ada." />
+            <x-field name="imunisasi" label="Imunisasi" required :value="$nilai('imunisasi')" placeholder="Contoh: Lengkap. Isi '-' jika tidak diketahui." />
         </div>
 
-        <x-field name="tinggal_bersama" label="Tinggal bersama" type="select" opsional :value="$nilai('tinggal_bersama')">
+        <x-field name="tinggal_bersama" label="Tinggal bersama" type="select" required :value="$nilai('tinggal_bersama')">
             <option value="">Pilih</option>
             @foreach (['Ayah dan Ibu', 'Ayah', 'Ibu', 'Wali', 'Lainnya'] as $opsi)
                 <option value="{{ $opsi }}" @selected($nilai('tinggal_bersama') === $opsi)>{{ $opsi }}</option>
@@ -100,7 +105,7 @@
         </x-field>
 
         <fieldset>
-            <legend class="field-label">Apakah anak memerlukan pendampingan khusus?</legend>
+            <legend class="field-label">Apakah anak berkebutuhan khusus?</legend>
             <div class="flex flex-wrap gap-4">
                 @foreach (['1' => 'Ya', '0' => 'Tidak'] as $nilaiOpsi => $label)
                     <label class="flex min-h-[48px] items-center gap-2 rounded-md border border-line-strong px-4">

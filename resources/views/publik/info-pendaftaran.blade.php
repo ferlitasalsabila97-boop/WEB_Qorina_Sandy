@@ -80,6 +80,29 @@
         </section>
 
         <section class="mt-8">
+            <h2 class="text-h2">Rincian Biaya Pendaftaran / Uang Pangkal</h2>
+            <div class="mt-3 card card-pad">
+                @if (! empty($rincianUangPangkal) && $rincianUangPangkal->isNotEmpty())
+                    <ul class="divide-y divide-line">
+                        @foreach ($rincianUangPangkal as $item)
+                            <li class="flex items-start justify-between gap-4 py-2.5 text-body">
+                                <span class="min-w-0 text-ink-muted">{{ $item['nama'] }}</span>
+                                <span class="shrink-0 font-semibold text-ink">Rp{{ number_format($item['nominal'], 0, ',', '.') }}</span>
+                            </li>
+                        @endforeach
+                    </ul>
+                    <div class="mt-1 flex items-center justify-between gap-4 border-t-2 border-line pt-3 text-body">
+                        <span class="font-semibold text-ink">Total</span>
+                        <span class="shrink-0 font-heading text-h4 text-ink">Rp{{ number_format($totalRincianUangPangkal, 0, ',', '.') }}</span>
+                    </div>
+                    <p class="mt-3 text-small text-ink-muted">Uang pangkal dapat dicicil (maks. {{ $maksCicilan }} bulan). Nominal target pembayaran mengikuti Pengaturan sekolah.</p>
+                @else
+                    <p class="text-body text-ink-muted">Rincian biaya pendaftaran / uang pangkal belum diisi oleh sekolah.</p>
+                @endif
+            </div>
+        </section>
+
+        <section class="mt-8">
             <h2 class="text-h2">Sisa Kuota per Kelompok</h2>
             <div class="mt-3 overflow-hidden rounded-lg border border-line bg-surface">
                 <table class="w-full text-left text-body">

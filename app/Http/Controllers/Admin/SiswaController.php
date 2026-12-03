@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\StatusPendaftaran;
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\KelompokUsia;
@@ -24,6 +25,18 @@ class SiswaController extends Controller
 
         $siswa = Siswa::query()
             ->with(['orangTua.user', 'pendaftaran.kelompok'])
+            ->whereHas('pendaftaran', function ($p) use ($idKelompok) {
+                $p->where('status', StatusPendaftaran::Diterima->value)
+                    ->when($idKelompok, function ($q) use ($idKelompok) {
+                        $q->where('id_kelompok', $idKelompok)
+                            ->whereIn('id_pendaftaran', function ($sub) {
+                                $sub->selectRaw('MAX(id_pendaftaran)')
+                                    ->from('pendaftaran as p2')
+                                    ->whereColumn('p2.id_siswa', 'pendaftaran.id_siswa')
+                                    ->where('p2.status', StatusPendaftaran::Diterima->value);
+                            });
+                    });
+            })
             ->when($cari !== '', function ($q) use ($cari) {
                 $q->where(function ($s) use ($cari) {
                     $s->where('nama', 'like', "%{$cari}%")
@@ -34,9 +47,6 @@ class SiswaController extends Controller
                                 ->orWhere('telp', 'like', "%{$cari}%");
                         });
                 });
-            })
-            ->when($idKelompok, function ($q) use ($idKelompok) {
-                $q->whereHas('pendaftaran', fn ($p) => $p->where('id_kelompok', $idKelompok));
             })
             ->when($kebutuhan !== null && $kebutuhan !== '', function ($q) use ($kebutuhan) {
                 $q->where('kebutuhan_khusus', filter_var($kebutuhan, FILTER_VALIDATE_BOOLEAN));
@@ -55,15 +65,25 @@ class SiswaController extends Controller
         ]);
     }
 
-    public function show(Siswa $siswa): View
+    public function show(Siswa $siswa): RedirectResponse|View
     {
         $siswa->load([
             'orangTua.user',
             'pendaftaran.kelompok',
+            'pendaftaran.keluarga',
             'pendaftaran.dokumen',
             'pendaftaran.pembayaran.dicatatOleh',
             'pendaftaran.pembayaran.diverifikasiOleh',
         ]);
+
+        $punyaPendaftaranDiterima = $siswa->pendaftaran->contains(
+            fn ($p) => $p->status === StatusPendaftaran::Diterima
+        );
+
+        if (! $punyaPendaftaranDiterima) {
+            return redirect()->route('admin.siswa')
+                ->with('peringatan', 'Data siswa ini belum berstatus diterima. Silakan lihat di halaman Pendaftaran.');
+        }
 
         return view('admin.siswa.show', [
             'siswa' => $siswa,

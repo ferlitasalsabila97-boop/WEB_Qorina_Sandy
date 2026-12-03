@@ -8,6 +8,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $judul ? $judul.' · ' : '' }}{{ config('app.name') }}</title>
     <meta name="description" content="Pendaftaran online dan informasi Yayasan Qorina KB/RA Al-Jihad Samarinda.">
+    <link rel="icon" type="image/jpeg" href="{{ asset('logo-yayasan.jpeg') }}">
 
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=poppins:400,500,600,700|nunito-sans:400,600,700&display=swap" rel="stylesheet">
@@ -22,13 +23,11 @@
 
     <header class="sticky top-0 z-40 border-b border-line bg-canvas/95 backdrop-blur"
             x-data="{ buka: false }">
-        <div class="mx-auto flex h-16 max-w-public items-center justify-between gap-4 px-4 sm:px-6">
-            <a href="{{ route('beranda') }}" class="flex items-center gap-2.5">
-                <span class="flex h-10 w-10 items-center justify-center rounded-md bg-primary-600 font-heading text-h4 font-semibold text-white">
-                    AJ
-                </span>
-                <span class="leading-tight">
-                    <span class="block font-heading text-body font-semibold text-ink">Qorina KB/RA Al-Jihad</span>
+        <div class="mx-auto flex min-h-16 max-w-public items-center justify-between gap-4 px-4 py-2 sm:px-6">
+            <a href="{{ route('beranda') }}" class="flex min-w-0 items-center gap-2.5">
+                <img src="{{ asset('logo-yayasan.jpeg') }}" alt="Logo Yayasan Qorina KB/RA Al-Jihad" class="h-10 w-10 shrink-0 rounded-md object-cover">
+                <span class="min-w-0 leading-tight">
+                    <span class="block font-heading text-small font-semibold leading-snug text-ink sm:text-body">Qorina KB/RA Al-Jihad</span>
                     <span class="block text-caption text-ink-muted">Samarinda</span>
                 </span>
             </a>
@@ -59,7 +58,7 @@
                 @endauth
             </div>
 
-            <div class="flex items-center gap-2 desktop:hidden">
+            <div class="flex shrink-0 items-center gap-2 desktop:hidden">
                 <a href="{{ route('register') }}" class="btn-primary btn-sm">Daftar</a>
                 <button type="button" class="btn-secondary btn-sm px-2.5"
                         @click="buka = !buka" :aria-expanded="buka" aria-controls="menu-seluler">

@@ -49,9 +49,32 @@
 
         <section class="mt-10">
             <h2 class="text-h2">Legalitas dan Naungan</h2>
-            <div class="mt-3 banner-info">
-                <x-icon name="document" :size="20" class="mt-0.5" />
-                <p class="text-small">{{ $legalitas ?: 'Keterangan legalitas belum diisi.' }}</p>
+            <p class="mt-1 text-body text-ink-muted">Penyelenggaraan layanan pendidikan berada di bawah pembinaan instansi berikut.</p>
+
+            <div class="mt-4 grid gap-4 tablet:grid-cols-2">
+                <article class="card card-pad flex h-full flex-col gap-4">
+                    <div class="flex items-start gap-4">
+                        <img src="{{ asset('images/logo-dinas-pendidikan.svg') }}" alt="Logo Dinas Pendidikan"
+                             class="h-16 w-16 shrink-0 rounded-lg border border-line bg-canvas object-contain p-2 sm:h-20 sm:w-20" loading="lazy">
+                        <div class="min-w-0">
+                            <span class="badge-primary text-caption">Naungan KB</span>
+                            <h3 class="mt-2 text-h4 text-ink">Dinas Pendidikan</h3>
+                        </div>
+                    </div>
+                    <p class="text-body text-ink-muted">{{ $naunganDisdik }}</p>
+                </article>
+
+                <article class="card card-pad flex h-full flex-col gap-4">
+                    <div class="flex items-start gap-4">
+                        <img src="{{ asset('images/logo-kemenag.jpeg') }}" alt="Logo Kementerian Agama Republik Indonesia"
+                             class="h-16 w-16 shrink-0 rounded-lg border border-line bg-canvas object-contain p-2 sm:h-20 sm:w-20" loading="lazy">
+                        <div class="min-w-0">
+                            <span class="badge-primary text-caption">Naungan RA A &amp; RA B</span>
+                            <h3 class="mt-2 text-h4 text-ink">Kementerian Agama Republik Indonesia</h3>
+                        </div>
+                    </div>
+                    <p class="text-body text-ink-muted">{{ $naunganKemenag }}</p>
+                </article>
             </div>
         </section>
 

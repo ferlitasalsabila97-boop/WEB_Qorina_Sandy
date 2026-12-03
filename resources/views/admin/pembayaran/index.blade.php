@@ -19,11 +19,11 @@
 
     <div class="card card-pad">
         <div class="flex flex-col gap-3 desktop:flex-row desktop:items-center desktop:justify-between">
-            <nav class="flex flex-wrap gap-2" aria-label="Filter status pembayaran">
+            <nav class="flex min-w-0 flex-1 flex-wrap gap-2" aria-label="Filter status pembayaran">
                 @foreach ($labelStatus as $nilai => $label)
                     <a href="{{ route('admin.pembayaran', array_filter(['status' => $nilai, 'cari' => $cari])) }}"
                        @class([
-                           'rounded-pill border px-3.5 py-2 text-small font-semibold',
+                           'rounded-pill border px-4 py-2 text-small font-semibold',
                            'border-primary-600 bg-primary-600 text-white' => $status === $nilai,
                            'border-line-strong bg-surface text-ink hover:border-primary-600' => $status !== $nilai,
                        ])
@@ -36,7 +36,7 @@
                 @endforeach
             </nav>
 
-            <form method="GET" action="{{ route('admin.pembayaran') }}" class="flex w-full gap-2 desktop:max-w-sm">
+            <form method="GET" action="{{ route('admin.pembayaran') }}" class="flex w-full shrink-0 gap-2 desktop:max-w-sm">
                 <input type="hidden" name="status" value="{{ $status }}">
                 <label for="cari" class="sr-only">Cari nama atau nomor registrasi</label>
                 <input id="cari" type="search" name="cari" value="{{ $cari }}" class="input"
@@ -50,7 +50,7 @@
         @if ($pembayaran->isEmpty())
             <div class="p-6">
                 <x-empty-state judul="Tidak ada pembayaran" ikon="wallet"
-                               pesan="Pembayaran uang pangkal akan tampil setelah orang tua memilih skema dan membayar.">
+                               pesan="Pembayaran uang pangkal akan tampil setelah orang tua mengirim bukti pembayaran atau admin mencatat pembayaran tunai.">
                     <a href="{{ route('admin.pembayaran.tunai') }}" class="btn-primary mt-2">Catat Pembayaran Tunai</a>
                 </x-empty-state>
             </div>

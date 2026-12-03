@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-labelledby="title-dinas desc-dinas">
+  <title id="title-dinas">Dinas Pendidikan</title>
+  <desc id="desc-dinas">Lambang representatif Dinas Pendidikan</desc>
+  <defs>
+    <linearGradient id="dinas-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1D4ED8"/>
+      <stop offset="100%" stop-color="#2563EB"/>
+    </linearGradient>
+  </defs>
+  <circle cx="80" cy="80" r="74" fill="url(#dinas-bg)"/>
+  <circle cx="80" cy="80" r="66" fill="none" stroke="#BFDBFE" stroke-width="3" opacity="0.9"/>
+  <g fill="#FFFFFF">
+    <path d="M40 62c12-8 28-10 40-4 12-6 28-4 40 4v44c-12-8-28-10-40-4-12-6-28-4-40 4z" opacity="0.98"/>
+    <path d="M80 58v44" stroke="#93C5FD" stroke-width="3" fill="none"/>
+    <path d="M80 38l6 12 13 2-9 9 2 13-12-6-12 6 2-13-9-9 13-2z" fill="#FDE68A"/>
+  </g>
+  <path d="M46 114c10 8 22 12 34 12s24-4 34-12" fill="none" stroke="#DBEAFE" stroke-width="4" stroke-linecap="round"/>
+  <text x="80" y="142" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#EFF6FF">PENDIDIKAN</text>
+</svg>

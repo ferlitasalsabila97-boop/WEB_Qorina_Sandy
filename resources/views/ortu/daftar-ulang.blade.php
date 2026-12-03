@@ -1,24 +1,46 @@
 <x-layouts.ortu judul="Daftar Ulang">
     <div class="card card-pad">
         <h2 class="font-heading text-h3 text-ink">Daftar Ulang Tahun Ajaran {{ $tahunAjaran }}</h2>
-        <p class="mt-1 text-small text-ink-muted">Pendaftaran kembali untuk siswa aktif Qorina KB/RA Al-Jihad.</p>
+        <p class="mt-1 text-small text-ink-muted">Pendaftaran kembali untuk melanjutkan pendidikan di Qorina KB/RA Al-Jihad pada tahun ajaran berikutnya.</p>
     </div>
 
     @if ($pDaftarUlang)
         <div class="mt-4 card card-pad">
             <x-banner type="info" judul="Daftar Ulang Terkirim">
-                Permohonan daftar ulang untuk <strong class="text-ink">{{ $siswa->nama }}</strong> telah diterima pada tanggal
+                Permohonan daftar ulang untuk <strong class="text-ink">{{ $siswa->nama }}</strong> telah dikirim pada tanggal
                 {{ $pDaftarUlang->dikirim_pada?->translatedFormat('j F Y') }}.
             </x-banner>
 
             <dl class="mt-4 grid gap-3 text-small sm:grid-cols-2">
                 <div>
-                    <dt class="text-ink-muted">Kelompok Dituju</dt>
-                    <dd class="font-semibold text-ink">{{ $pDaftarUlang->kelompok?->nama }}</dd>
+                    <dt class="text-ink-muted">Tahun Ajaran Target</dt>
+                    <dd class="font-semibold text-ink">{{ $pDaftarUlang->tahun_ajaran }}</dd>
                 </div>
                 <div>
+                    <dt class="text-ink-muted">Kelompok Dituju</dt>
+                    <dd class="font-semibold text-ink">{{ $pDaftarUlang->kelompok?->nama ?? '—' }}</dd>
+                </div>
+                <div class="sm:col-span-2">
                     <dt class="text-ink-muted">Status</dt>
                     <dd class="mt-1"><x-status-badge :status="$pDaftarUlang->status" /></dd>
+                </div>
+            </dl>
+        </div>
+    @elseif (! $dibuka)
+        <div class="mt-4 card card-pad">
+            <x-banner type="info" judul="Daftar Ulang Belum Dibuka">
+                Daftar ulang untuk tahun ajaran <strong class="text-ink">{{ $tahunAjaran }}</strong> belum dibuka.
+                Silakan tunggu informasi dari sekolah. Daftar ulang diperuntukkan bagi murid yang melanjutkan pendidikan pada tahun ajaran berikutnya.
+            </x-banner>
+
+            <dl class="mt-4 grid gap-2 text-small sm:grid-cols-2">
+                <div>
+                    <dt class="text-ink-muted">Nama Murid</dt>
+                    <dd class="font-semibold text-ink">{{ $siswa->nama }}</dd>
+                </div>
+                <div>
+                    <dt class="text-ink-muted">Kelompok Saat Ini</dt>
+                    <dd class="font-semibold text-ink">{{ $pLama->kelompok?->nama ?? '—' }}</dd>
                 </div>
             </dl>
         </div>
@@ -35,7 +57,7 @@
                     </div>
                     <div>
                         <dt class="text-ink-muted">Kelompok Saat Ini</dt>
-                        <dd class="font-semibold text-ink">{{ $pLama->kelompok?->nama }}</dd>
+                        <dd class="font-semibold text-ink">{{ $pLama->kelompok?->nama ?? '—' }}</dd>
                     </div>
                 </dl>
 

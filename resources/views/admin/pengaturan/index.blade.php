@@ -13,13 +13,24 @@
                        @checked(old('pendaftaran_dibuka', $pengaturan['pendaftaran_dibuka']))
                        class="h-5 w-5 rounded border-line-strong text-primary-600 focus:ring-primary-600">
                 <label for="pendaftaran_dibuka" class="cursor-pointer">
-                    <span class="block font-semibold text-ink">Buka Pendaftaran Online</span>
-                    <span class="block text-small text-ink-muted">Bila dicentang, tombol daftar dan formulir dapat diakses oleh calon orang tua.</span>
+                    <span class="block font-semibold text-ink">Buka Pendaftaran Murid Baru</span>
+                    <span class="block text-small text-ink-muted">Bila dicentang, pendaftaran murid baru dapat diakses oleh calon orang tua.</span>
                 </label>
             </div>
 
-            <div class="grid gap-3 sm:grid-cols-3">
+            <div class="flex items-center gap-3 rounded-md border border-line p-3">
+                <input type="checkbox" id="daftar_ulang_dibuka" name="daftar_ulang_dibuka" value="1"
+                       @checked(old('daftar_ulang_dibuka', $pengaturan['daftar_ulang_dibuka']))
+                       class="h-5 w-5 rounded border-line-strong text-primary-600 focus:ring-primary-600">
+                <label for="daftar_ulang_dibuka" class="cursor-pointer">
+                    <span class="block font-semibold text-ink">Buka Daftar Ulang</span>
+                    <span class="block text-small text-ink-muted">Bila dicentang, orang tua murid yang memenuhi syarat dapat mengajukan daftar ulang untuk tahun ajaran target.</span>
+                </label>
+            </div>
+
+            <div class="grid gap-3 sm:grid-cols-2 desktop:grid-cols-4">
                 <x-field name="tahun_ajaran_aktif" label="Tahun Ajaran Aktif" :value="old('tahun_ajaran_aktif', $pengaturan['tahun_ajaran_aktif'])" required />
+                <x-field name="tahun_ajaran_daftar_ulang" label="Tahun Ajaran Daftar Ulang (Target)" :value="old('tahun_ajaran_daftar_ulang', $pengaturan['tahun_ajaran_daftar_ulang'])" required hint="Contoh: 2027/2028. Digunakan saat daftar ulang dibuka." />
                 <x-field name="tanggal_buka" label="Tanggal Buka (Opsional)" type="date" :value="old('tanggal_buka', $pengaturan['tanggal_buka'])" />
                 <x-field name="tanggal_tutup" label="Tanggal Tutup (Opsional)" type="date" :value="old('tanggal_tutup', $pengaturan['tanggal_tutup'])" />
             </div>

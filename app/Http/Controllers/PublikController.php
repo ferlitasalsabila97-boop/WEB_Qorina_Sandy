@@ -43,6 +43,14 @@ class PublikController extends Controller
             'visi' => Konten::ambil('profil_visi'),
             'misi' => preg_split('/\r\n|\r|\n/', (string) Konten::ambil('profil_misi'), -1, PREG_SPLIT_NO_EMPTY),
             'legalitas' => Konten::ambil('profil_legalitas'),
+            'naunganDisdik' => Konten::ambil(
+                'profil_naungan_disdik',
+                'Kelompok Bermain (KB) berada di bawah pembinaan dan pengawasan Dinas Pendidikan sesuai ketentuan penyelenggaraan Pendidikan Anak Usia Dini (PAUD). Pembinaan mencakup aspek penyelenggaraan layanan, kurikulum, pendidik dan tenaga kependidikan, serta sarana dan prasarana pembelajaran.'
+            ),
+            'naunganKemenag' => Konten::ambil(
+                'profil_naungan_kemenag',
+                'Raudhatul Athfal (RA) A dan RA B berada di bawah pembinaan dan pengawasan Kementerian Agama Republik Indonesia. Pembinaan meliputi penyelenggaraan pendidikan RA, penerapan kurikulum, serta pembentukan karakter dan nilai-nilai keagamaan pada anak usia dini.'
+            ),
             'guru' => Guru::where('tampil', true)->orderBy('urutan')->get(),
         ]);
     }
@@ -104,6 +112,21 @@ class PublikController extends Controller
     {
         $tahunAjaran = $this->tahunAjaran();
 
+        $rincianUangPangkal = collect(preg_split('/\r\n|\r|\n/', (string) Konten::ambil('info_rincian_uang_pangkal'), -1, PREG_SPLIT_NO_EMPTY))
+            ->map(function (string $baris): array {
+                $nama = trim($baris);
+                $nominal = 0;
+
+                if (preg_match('/^(.*?)[=:|]\s*([\d\.\,]+)\s*$/u', $baris, $m)) {
+                    $nama = trim($m[1]);
+                    $nominal = (int) preg_replace('/\D/', '', $m[2]);
+                }
+
+                return ['nama' => $nama, 'nominal' => $nominal];
+            })
+            ->filter(fn (array $item): bool => $item['nama'] !== '')
+            ->values();
+
         return view('publik.info-pendaftaran', [
             'tahunAjaran' => $tahunAjaran,
             'dibuka' => Pengaturan::boolean('pendaftaran_dibuka', true),
@@ -111,10 +134,12 @@ class PublikController extends Controller
             'tanggalTutup' => Pengaturan::get('tanggal_tutup'),
             'kelompok' => KelompokUsia::orderBy('urutan')->get(),
             'biayaFormulir' => Pengaturan::angka('biaya_formulir', 20000),
-            'biayaUangPangkal' => Pengaturan::angka('biaya_uang_pangkal', 1500000),
+            'biayaUangPangkal' => Pengaturan::angka('biaya_uang_pangkal', 2685000),
             'maksCicilan' => Pengaturan::angka('maks_cicilan', 6),
             'persyaratan' => preg_split('/\r\n|\r|\n/', (string) Konten::ambil('info_persyaratan'), -1, PREG_SPLIT_NO_EMPTY),
             'berkasFisik' => preg_split('/\r\n|\r|\n/', (string) Konten::ambil('info_berkas_fisik'), -1, PREG_SPLIT_NO_EMPTY),
+            'rincianUangPangkal' => $rincianUangPangkal,
+            'totalRincianUangPangkal' => (int) $rincianUangPangkal->sum('nominal'),
         ]);
     }
 

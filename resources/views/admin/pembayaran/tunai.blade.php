@@ -1,15 +1,9 @@
 @php
-    use App\Enums\JenisPembayaran;
     use App\Enums\StatusPembayaran;
     use App\Models\Pengaturan;
 
     $biayaFormulir = Pengaturan::angka('biaya_formulir', 20000);
-    $tagihan = $dipilih
-        ? $dipilih->pembayaran
-            ->filter(fn ($baris) => $baris->jenis === JenisPembayaran::UangPangkal
-                && in_array($baris->status, [StatusPembayaran::BelumBayar, StatusPembayaran::Ditolak], true))
-            ->sortBy('cicilan_ke')
-        : collect();
+    $sisaUangPangkal = $dipilih ? $dipilih->sisaUangPangkal() : 0;
 @endphp
 
 <x-layouts.admin judul="Catat Pembayaran Tunai"
@@ -66,12 +60,10 @@
              x-data="{
                  jenis: '{{ old('jenis', 'formulir') }}',
                  nominal: '{{ old('nominal', $biayaFormulir) }}',
-                 pilihTagihan(el) {
-                     if (! el.value) return;
-                     const opsi = el.options[el.selectedIndex];
-                     this.nominal = opsi.dataset.nominal ?? this.nominal;
-                 }
-             }">
+                 biayaFormulir: {{ $biayaFormulir }},
+                 sisa: {{ $sisaUangPangkal }}
+             }"
+             x-init="$watch('jenis', v => nominal = v === 'formulir' ? biayaFormulir : sisa)">
             <h2 class="text-h4">2. Isi Pembayaran</h2>
             <p class="mt-1 text-small text-ink-muted">
                 Siswa: <span class="font-semibold text-ink">{{ $dipilih->siswa?->nama }}</span>
@@ -88,7 +80,6 @@
                         <label class="flex min-h-[48px] cursor-pointer items-center gap-2 rounded-md border px-4"
                                :class="jenis === 'formulir' ? 'border-primary-600 bg-primary-50' : 'border-line-strong'">
                             <input type="radio" name="jenis" value="formulir" x-model="jenis"
-                                   @change="nominal = '{{ $biayaFormulir }}'"
                                    class="border-line-strong text-primary-600 focus:ring-primary-600">
                             <span class="text-body">Biaya formulir</span>
                         </label>
@@ -102,24 +93,12 @@
                 </fieldset>
 
                 <div x-show="jenis === 'uang_pangkal'" x-cloak>
-                    @if ($tagihan->isNotEmpty())
-                        <label for="id_bayar" class="field-label">Tagihan yang dibayar</label>
-                        <select id="id_bayar" name="id_bayar" class="input" @change="pilihTagihan($event)">
-                            @foreach ($tagihan as $t)
-                                <option value="{{ $t->id_bayar }}" data-nominal="{{ $t->nominal }}"
-                                        @selected((string) old('id_bayar') === (string) $t->id_bayar)>
-                                    {{ $t->cicilan_ke ? 'Cicilan '.$t->cicilan_ke : 'Uang Pangkal' }}
-                                    · Rp{{ number_format($t->nominal, 0, ',', '.') }}
-                                    · {{ $t->status->label() }}
-                                </option>
-                            @endforeach
-                        </select>
-                        <p class="field-hint">Sisa uang pangkal saat ini Rp{{ number_format($dipilih->sisaUangPangkal(), 0, ',', '.') }}.</p>
-                    @else
-                        <x-banner type="info">
-                            Belum ada tagihan uang pangkal untuk siswa ini. Pembayaran tunai akan dibuat sebagai tagihan baru.
-                        </x-banner>
-                    @endif
+                    <x-banner type="info">
+                        Total uang pangkal Rp{{ number_format($dipilih->totalUangPangkal(), 0, ',', '.') }} ·
+                        sudah dibayar Rp{{ number_format($dipilih->totalDibayar(), 0, ',', '.') }} ·
+                        sisa <strong>Rp{{ number_format($sisaUangPangkal, 0, ',', '.') }}</strong>.
+                        Cicilan dapat dibayar sesuai kemampuan (ketentuan masa cicilan maksimal 6 bulan bersifat informasi dari sekolah).
+                    </x-banner>
                 </div>
 
                 <div>

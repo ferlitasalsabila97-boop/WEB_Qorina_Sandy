@@ -1,11 +1,15 @@
 @php
     use App\Enums\JenisDokumen;
+    use App\Enums\StatusPembayaran;
     use App\Enums\StatusPendaftaran;
 
     $siswa = $pendaftaran->siswa;
     $tambahan = $siswa?->data_tambahan ?? [];
     $angket = $pendaftaran->angket ?? [];
     $bolehVerifikasi = in_array($pendaftaran->status, [StatusPendaftaran::MenungguVerifikasi, StatusPendaftaran::PerluPerbaikan], true);
+    $formulirSiapDiisi = $pendaftaran->status === StatusPendaftaran::MenungguPembayaranFormulir
+        && ! $pendaftaran->dikirim_pada
+        && $pendaftaran->pembayaranFormulir?->status === StatusPembayaran::Terverifikasi;
     $wa = 'https://wa.me/'.preg_replace('/\D/', '', (string) ($siswa?->orangTua?->telp ?? ''));
     $labelAngket = [
         'sumber_informasi' => 'Sumber informasi',
@@ -41,8 +45,21 @@
         <div class="flex flex-wrap items-start justify-between gap-4">
             <div>
                 <p class="text-small text-ink-muted">Status pendaftaran</p>
-                <div class="mt-1.5"><x-status-badge :status="$pendaftaran->status" /></div>
-                <p class="mt-2 text-body text-ink">{{ $pendaftaran->status->pesanOrtu() }}</p>
+                <div class="mt-1.5">
+                    @if ($formulirSiapDiisi)
+                        <span class="badge-primary">
+                            <x-icon name="check-circle" :size="16" />
+                            <span>Pembayaran Formulir Terverifikasi</span>
+                        </span>
+                    @else
+                        <x-status-badge :status="$pendaftaran->status" />
+                    @endif
+                </div>
+                <p class="mt-2 text-body text-ink">
+                    {{ $formulirSiapDiisi
+                        ? 'Pembayaran formulir sudah terverifikasi. Menunggu orang tua melengkapi dan mengirim formulir pendaftaran.'
+                        : $pendaftaran->status->pesanOrtu() }}
+                </p>
                 @if ($pendaftaran->catatan)
                     <p class="mt-2 text-small text-ink-muted">Catatan admin: {{ $pendaftaran->catatan }}</p>
                 @endif
@@ -89,17 +106,30 @@
             {{-- Data calon murid --}}
             <section class="card card-pad">
                 <h2 class="text-h4">Data Calon Murid</h2>
-                <dl class="mt-3 grid gap-2 text-small sm:grid-cols-2">
-                    @foreach ([
+                @php
+                    $formatTanggal = function ($nilai) {
+                        if (! filled($nilai)) {
+                            return null;
+                        }
+                        try {
+                            return \Illuminate\Support\Carbon::parse($nilai)->translatedFormat('j F Y');
+                        } catch (\Throwable $e) {
+                            return (string) $nilai;
+                        }
+                    };
+
+                    $dataMurid = [
                         'Nama lengkap' => $siswa?->nama,
                         'Nama panggilan' => $siswa?->nama_panggilan,
                         'Jenis kelamin' => $siswa?->jenis_kelamin === 'L' ? 'Laki-laki' : ($siswa?->jenis_kelamin === 'P' ? 'Perempuan' : null),
-                        'Tempat, tanggal lahir' => trim(($siswa?->tempat_lahir ?? '').', '.($siswa?->tanggal_lahir?->translatedFormat('j F Y') ?? ''), ', '),
+                        'Tempat lahir' => $siswa?->tempat_lahir,
+                        'Tanggal lahir' => $siswa?->tanggal_lahir?->translatedFormat('j F Y'),
                         'NIS' => $siswa?->nis,
-                        'Pendampingan khusus' => $siswa?->kebutuhan_khusus ? 'Ya' : 'Tidak',
+                        'Kelompok pendaftaran' => $pendaftaran->kelompok?->nama,
                         'Anak ke-' => $tambahan['anak_ke'] ?? null,
-                        'Dari bersaudara' => $tambahan['dari_bersaudara'] ?? null,
+                        'Dari jumlah bersaudara' => $tambahan['dari_bersaudara'] ?? null,
                         'Keadaan' => $tambahan['keadaan'] ?? null,
+                        'Berkebutuhan khusus' => $siswa ? ($siswa->kebutuhan_khusus ? 'Ya' : 'Tidak') : null,
                         'Agama' => $tambahan['agama'] ?? null,
                         'Warga negara' => $tambahan['warga_negara'] ?? null,
                         'Bahasa sehari-hari' => $tambahan['bahasa'] ?? null,
@@ -109,16 +139,25 @@
                         'Tinggal bersama' => $tambahan['tinggal_bersama'] ?? null,
                         'Asal sekolah' => $tambahan['asal_sekolah'] ?? null,
                         'Alamat sekolah asal' => $tambahan['alamat_sekolah_asal'] ?? null,
-                    ] as $label => $nilai)
-                        <div>
+                        'Alamat tempat tinggal' => $siswa?->alamat,
+                    ];
+
+                    $kunciTambahanDikenal = ['anak_ke', 'dari_bersaudara', 'keadaan', 'agama', 'warga_negara', 'bahasa', 'golongan_darah', 'riwayat_penyakit', 'imunisasi', 'tinggal_bersama', 'asal_sekolah', 'alamat_sekolah_asal'];
+                    $tambahanLain = collect($tambahan)->except($kunciTambahanDikenal);
+                @endphp
+                <dl class="mt-3 grid gap-2 text-small sm:grid-cols-2">
+                    @foreach ($dataMurid as $label => $nilai)
+                        <div @class(['sm:col-span-2' => in_array($label, ['Riwayat penyakit', 'Imunisasi', 'Alamat sekolah asal', 'Alamat tempat tinggal'], true)])>
                             <dt class="text-ink-muted">{{ $label }}</dt>
-                            <dd class="font-medium text-ink">{{ filled($nilai) ? $nilai : '—' }}</dd>
+                            <dd class="whitespace-pre-line font-medium text-ink">{{ filled($nilai) || $nilai === 0 || $nilai === '0' ? $nilai : '—' }}</dd>
                         </div>
                     @endforeach
-                    <div class="sm:col-span-2">
-                        <dt class="text-ink-muted">Alamat tempat tinggal</dt>
-                        <dd class="font-medium text-ink">{{ $siswa?->alamat ?: '—' }}</dd>
-                    </div>
+                    @foreach ($tambahanLain as $kunci => $nilai)
+                        <div class="sm:col-span-2">
+                            <dt class="text-ink-muted">{{ \Illuminate\Support\Str::headline(str_replace('_', ' ', (string) $kunci)) }}</dt>
+                            <dd class="whitespace-pre-line font-medium text-ink">{{ filled($nilai) || $nilai === 0 || $nilai === '0' ? (is_array($nilai) ? json_encode($nilai, JSON_UNESCAPED_UNICODE) : $nilai) : '—' }}</dd>
+                        </div>
+                    @endforeach
                 </dl>
             </section>
 
@@ -128,33 +167,63 @@
                 @if ($pendaftaran->keluarga->isEmpty())
                     <p class="mt-2 text-small text-ink-muted">Belum diisi.</p>
                 @else
-                    <div class="mt-3 grid gap-3 tablet:grid-cols-2">
+                    @php
+                        $labelKeluarga = [
+                            'nama' => 'Nama lengkap',
+                            'telepon' => 'Nomor WhatsApp/telepon',
+                            'hubungan' => 'Hubungan dengan murid',
+                            'hubungan_murid' => 'Hubungan murid',
+                            'tempat_lahir' => 'Tempat lahir',
+                            'tanggal_lahir' => 'Tanggal lahir',
+                            'tempat_tanggal_lahir' => 'Tempat dan tanggal lahir',
+                            'alamat' => 'Alamat',
+                            'warga_negara' => 'Warga negara',
+                            'agama' => 'Agama',
+                            'pendidikan' => 'Pendidikan terakhir',
+                            'jurusan' => 'Jurusan',
+                            'pekerjaan' => 'Pekerjaan',
+                            'status_pekerjaan' => 'Status pekerjaan',
+                            'jabatan' => 'Jabatan',
+                            'pangkat' => 'Pangkat/golongan',
+                            'instansi' => 'Nama instansi',
+                            'instansi_alamat' => 'Alamat instansi',
+                            'penghasilan' => 'Penghasilan per bulan',
+                            'tanggungan' => 'Jumlah tanggungan',
+                        ];
+                        $urutanKeluarga = array_keys($labelKeluarga);
+                    @endphp
+                    <div class="mt-3 grid gap-3">
                         @foreach ($pendaftaran->keluarga as $anggota)
-                            @php $data = $anggota->data ?? []; @endphp
+                            @php
+                                $data = $anggota->data ?? [];
+                                $kunciTambahan = collect(array_keys($data))->diff($urutanKeluarga)->values();
+                            @endphp
                             <div class="rounded-md border border-line p-3">
                                 <p class="text-small font-semibold text-primary-700">{{ $anggota->labelPeran() }}</p>
-                                <p class="mt-1 font-semibold text-ink">{{ $anggota->nama }}</p>
-                                <dl class="mt-1.5 space-y-1 text-small text-ink-muted">
-                                    <div class="flex justify-between gap-2">
-                                        <dt>Telepon</dt>
-                                        <dd class="text-right text-ink">{{ $data['telepon'] ?? '—' }}</dd>
-                                    </div>
-                                    <div class="flex justify-between gap-2">
-                                        <dt>Pekerjaan</dt>
-                                        <dd class="text-right text-ink">{{ $data['pekerjaan'] ?? '—' }}</dd>
-                                    </div>
-                                    <div class="flex justify-between gap-2">
-                                        <dt>Pendidikan</dt>
-                                        <dd class="text-right text-ink">{{ $data['pendidikan'] ?? '—' }}</dd>
-                                    </div>
-                                    <div class="flex justify-between gap-2">
-                                        <dt>Penghasilan</dt>
-                                        <dd class="text-right text-ink">{{ $data['penghasilan'] ?? '—' }}</dd>
-                                    </div>
+                                <dl class="mt-2 grid gap-2 text-small sm:grid-cols-2">
+                                    @foreach ($urutanKeluarga as $kunci)
+                                        @continue($kunci === 'hubungan' && $anggota->peran !== 'wali')
+                                        @continue($kunci === 'hubungan_murid' && ! in_array($anggota->peran, ['ayah', 'ibu'], true))
+                                        @php
+                                            $nilai = $kunci === 'nama' ? ($data['nama'] ?? $anggota->nama) : ($data[$kunci] ?? null);
+                                            if ($kunci === 'tanggal_lahir') {
+                                                $nilai = $formatTanggal($nilai);
+                                            }
+                                            $lebarPenuh = in_array($kunci, ['alamat', 'instansi_alamat', 'tempat_tanggal_lahir'], true);
+                                        @endphp
+                                        <div @class(['sm:col-span-2' => $lebarPenuh])>
+                                            <dt class="text-ink-muted">{{ $labelKeluarga[$kunci] }}</dt>
+                                            <dd class="whitespace-pre-line font-medium text-ink">{{ filled($nilai) || $nilai === 0 || $nilai === '0' ? $nilai : '—' }}</dd>
+                                        </div>
+                                    @endforeach
+                                    @foreach ($kunciTambahan as $kunci)
+                                        @php $nilai = $data[$kunci] ?? null; @endphp
+                                        <div class="sm:col-span-2">
+                                            <dt class="text-ink-muted">{{ \Illuminate\Support\Str::headline(str_replace('_', ' ', (string) $kunci)) }}</dt>
+                                            <dd class="whitespace-pre-line font-medium text-ink">{{ filled($nilai) || $nilai === 0 || $nilai === '0' ? (is_array($nilai) ? json_encode($nilai, JSON_UNESCAPED_UNICODE) : $nilai) : '—' }}</dd>
+                                        </div>
+                                    @endforeach
                                 </dl>
-                                @if (! empty($data['alamat']))
-                                    <p class="mt-2 text-small text-ink-muted">{{ $data['alamat'] }}</p>
-                                @endif
                             </div>
                         @endforeach
                     </div>
@@ -190,21 +259,39 @@
             </section>
 
             {{-- Angket --}}
-            @if (! empty(array_filter($angket)))
-                <section class="card card-pad">
-                    <h2 class="text-h4">Angket Orang Tua</h2>
-                    <dl class="mt-3 grid gap-2 text-small">
-                        @foreach ($labelAngket as $kunci => $label)
-                            @if (! empty($angket[$kunci]))
-                                <div>
-                                    <dt class="text-ink-muted">{{ $label }}</dt>
-                                    <dd class="text-ink">{{ $angket[$kunci] }}</dd>
-                                </div>
-                            @endif
-                        @endforeach
-                    </dl>
-                </section>
-            @endif
+            <section class="card card-pad">
+                <h2 class="text-h4">Angket Orang Tua</h2>
+                @if (empty(array_filter((array) $angket)))
+                    <p class="mt-2 text-small text-ink-muted">Belum diisi.</p>
+                @endif
+                <dl class="mt-3 grid gap-2 text-small">
+                    @foreach ($labelAngket as $kunci => $label)
+                        <div>
+                            <dt class="text-ink-muted">{{ $label }}</dt>
+                            <dd class="whitespace-pre-line text-ink">{{ filled($angket[$kunci] ?? null) ? $angket[$kunci] : '—' }}</dd>
+                        </div>
+                    @endforeach
+                </dl>
+            </section>
+
+            {{-- Pernyataan --}}
+            <section class="card card-pad">
+                <h2 class="text-h4">Pernyataan & Pengiriman</h2>
+                <dl class="mt-3 grid gap-2 text-small sm:grid-cols-2">
+                    <div>
+                        <dt class="text-ink-muted">Pernyataan data benar</dt>
+                        <dd class="font-medium text-ink">{{ $pendaftaran->setuju_data_benar ? 'Ya' : 'Belum' }}</dd>
+                    </div>
+                    <div>
+                        <dt class="text-ink-muted">Pernyataan kesanggupan</dt>
+                        <dd class="font-medium text-ink">{{ $pendaftaran->setuju_kesanggupan ? 'Ya' : 'Belum' }}</dd>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <dt class="text-ink-muted">Waktu pengiriman formulir</dt>
+                        <dd class="font-medium text-ink">{{ $pendaftaran->dikirim_pada?->translatedFormat('j F Y, H:i') ?? 'Belum dikirim' }}</dd>
+                    </div>
+                </dl>
+            </section>
 
             {{-- Riwayat pembayaran --}}
             <section class="card">

@@ -1,5 +1,5 @@
 <x-layouts.admin judul="Data Siswa"
-    :deskripsi="'Seluruh data siswa terdaftar tahun ajaran '.$tahunAjaran.'.'">
+    :deskripsi="'Data siswa yang telah diterima tahun ajaran '.$tahunAjaran.'. Calon murid yang belum diterima atau masih dalam proses dapat dilihat di halaman Pendaftaran.'">
     <x-slot:aksi>
         <a href="{{ route('admin.rekapitulasi', ['laporan' => 'siswa']) }}" class="btn-primary btn-sm">
             <x-icon name="download" :size="16" /> Ekspor Data Siswa
@@ -25,15 +25,15 @@
                 </select>
             </div>
             <div>
-                <label for="kebutuhan_khusus" class="field-label">Pendampingan Khusus</label>
+                <label for="kebutuhan_khusus" class="field-label">Berkebutuhan Khusus</label>
                 <select id="kebutuhan_khusus" name="kebutuhan_khusus" class="input">
                     <option value="">Semua</option>
-                    <option value="1" @selected((string) $kebutuhan === '1')>Ya (Pendampingan Khusus)</option>
+                    <option value="1" @selected((string) $kebutuhan === '1')>Ya (Berkebutuhan Khusus)</option>
                     <option value="0" @selected((string) $kebutuhan === '0')>Tidak</option>
                 </select>
             </div>
             <div class="flex items-end gap-2">
-                <button type="submit" class="btn-primary flex-1">Terapkan</button>
+                <button type="submit" class="btn-primary flex-1">Tampilkan</button>
                 <a href="{{ route('admin.siswa') }}" class="btn-secondary">Reset</a>
             </div>
         </div>
@@ -42,8 +42,8 @@
     <div class="mt-4 card">
         @if ($siswa->isEmpty())
             <div class="p-6">
-                <x-empty-state judul="Data siswa tidak ditemukan" ikon="users"
-                               pesan="Gunakan kata kunci atau filter lain untuk menemukan siswa." />
+                <x-empty-state judul="Belum ada data siswa diterima" ikon="users"
+                               pesan="Belum ada siswa yang berstatus diterima, atau tidak ada yang cocok dengan pencarian. Calon murid yang masih dalam proses dapat dilihat di halaman Pendaftaran." />
             </div>
         @else
             <div class="overflow-x-auto">
@@ -53,16 +53,17 @@
                             <th>NIS</th>
                             <th>Nama Murid</th>
                             <th>L/P</th>
-                            <th>Kelompok Aktif</th>
+                            <th>Kelompok (Diterima)</th>
+                            <th>Tahun Ajaran</th>
                             <th>Orang Tua/Wali</th>
-                            <th>Pendampingan</th>
+                            <th>BERKEBUTUHAN KHUSUS</th>
                             <th class="text-right">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
                         @foreach ($siswa as $s)
                             @php
-                                $p = $s->pendaftaranTerbaru();
+                                $p = $s->pendaftaran->where('status', \App\Enums\StatusPendaftaran::Diterima)->sortByDesc('id_pendaftaran')->first();
                                 $ortu = $s->orangTua;
                             @endphp
                             <tr>
@@ -77,6 +78,7 @@
                                 </td>
                                 <td>{{ $s->jenis_kelamin }}</td>
                                 <td class="whitespace-nowrap">{{ $p?->kelompok?->nama ?? '—' }}</td>
+                                <td class="whitespace-nowrap">{{ $p?->tahun_ajaran ?? '—' }}</td>
                                 <td>
                                     <p class="text-small font-medium text-ink">{{ $ortu?->nama_ibu ?? $ortu?->nama_ayah ?? '—' }}</p>
                                     <p class="text-caption text-ink-muted">{{ $ortu?->telp ?? '—' }}</p>

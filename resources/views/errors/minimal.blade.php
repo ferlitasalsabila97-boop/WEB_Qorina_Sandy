@@ -11,7 +11,7 @@
 <body class="min-h-screen bg-canvas text-ink antialiased">
     <main class="mx-auto flex min-h-screen max-w-xl flex-col justify-center px-4 py-12 sm:px-6">
         <a href="{{ url('/') }}" class="mb-8 flex items-center gap-2.5">
-            <span class="flex h-10 w-10 items-center justify-center rounded-md bg-primary-600 font-heading text-body font-semibold text-white">AJ</span>
+            <img src="{{ asset('logo-yayasan.jpeg') }}" alt="Logo Yayasan Qorina KB/RA Al-Jihad" class="h-10 w-10 rounded-md object-cover">
             <span class="leading-tight">
                 <span class="block font-heading text-body font-semibold text-ink">Qorina KB/RA Al-Jihad</span>
                 <span class="block text-caption text-ink-muted">Samarinda</span>

@@ -135,8 +135,8 @@
     {{-- Sambutan --}}
     @if ($sambutan)
         <section class="mx-auto grid max-w-public gap-8 px-4 py-10 sm:px-6 desktop:grid-cols-[280px_1fr] desktop:py-14">
-            <div>
-                <div class="aspect-square w-full max-w-[280px] overflow-hidden rounded-lg border border-line bg-primary-50">
+            <div class="text-center desktop:text-left">
+                <div class="mx-auto aspect-square w-full max-w-[280px] overflow-hidden rounded-lg border border-line bg-primary-50 desktop:mx-0">
                     <div class="flex h-full items-center justify-center text-primary-700">
                         <x-icon name="user" :size="56" />
                     </div>

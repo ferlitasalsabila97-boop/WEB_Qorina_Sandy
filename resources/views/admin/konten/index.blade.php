@@ -49,6 +49,14 @@
                     <label for="profil_misi" class="field-label">Misi (Satu per baris)</label>
                     <textarea id="profil_misi" name="konten[profil_misi]" rows="4" class="input">{{ $konten['profil_misi']?->isi ?? '' }}</textarea>
                 </div>
+                <div>
+                    <label for="profil_naungan_disdik" class="field-label">Keterangan Naungan — Dinas Pendidikan (KB)</label>
+                    <textarea id="profil_naungan_disdik" name="konten[profil_naungan_disdik]" rows="3" class="input">{{ $konten['profil_naungan_disdik']?->isi ?? '' }}</textarea>
+                </div>
+                <div>
+                    <label for="profil_naungan_kemenag" class="field-label">Keterangan Naungan — Kementerian Agama (RA A &amp; RA B)</label>
+                    <textarea id="profil_naungan_kemenag" name="konten[profil_naungan_kemenag]" rows="3" class="input">{{ $konten['profil_naungan_kemenag']?->isi ?? '' }}</textarea>
+                </div>
             </div>
 
             <div class="card card-pad space-y-3">
@@ -76,6 +84,11 @@
                 <div>
                     <label for="info_berkas_fisik" class="field-label">Berkas Fisik (Satu per baris)</label>
                     <textarea id="info_berkas_fisik" name="konten[info_berkas_fisik]" rows="4" class="input">{{ $konten['info_berkas_fisik']?->isi ?? '' }}</textarea>
+                </div>
+                <div>
+                    <label for="info_rincian_uang_pangkal" class="field-label">Rincian Biaya Pendaftaran / Uang Pangkal (Satu per baris)</label>
+                    <textarea id="info_rincian_uang_pangkal" name="konten[info_rincian_uang_pangkal]" rows="9" class="input">{{ $konten['info_rincian_uang_pangkal']?->isi ?? '' }}</textarea>
+                    <p class="field-hint">Format tiap baris: <code>Nama komponen = nominal</code> (contoh: <code>Perlengkapan Sekolah = 400000</code>). Nominal ditulis angka saja. Total akan ditampilkan otomatis di halaman Info Pendaftaran. Pastikan total rincian selaras dengan Nominal Uang Pangkal di Pengaturan.</p>
                 </div>
             </div>
 

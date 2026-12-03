@@ -89,19 +89,18 @@ class Pendaftaran extends Model
             ->latestOfMany('id_bayar');
     }
 
-    /** Uang pangkal adalah baris pembayaran berjenis uang_pangkal (tagihan/cicilan). */
+    /** Riwayat pembayaran uang pangkal (transfer/tunai, termasuk yang menunggu konfirmasi). */
     public function tagihanUangPangkal(): HasMany
     {
         return $this->hasMany(Pembayaran::class, 'id_pendaftaran', 'id_pendaftaran')
             ->where('jenis', 'uang_pangkal')
-            ->orderBy('cicilan_ke');
+            ->orderBy('id_bayar');
     }
 
+    /** Target total uang pangkal sesuai pengaturan sekolah. */
     public function totalUangPangkal(): int
     {
-        return (int) $this->pembayaran()
-            ->where('jenis', 'uang_pangkal')
-            ->sum('nominal');
+        return (int) Pengaturan::angka('biaya_uang_pangkal', 2685000);
     }
 
     public function totalDibayar(): int
